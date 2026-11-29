@@ -35,6 +35,8 @@
 #include "ui/ui_popup_list.h"
 #include "ui/ui_rtc_clock.h"
 
+#define NO_HELP 0
+
 DEFINE_STRING_LOCAL(s_file_show_hidden_key, "FileShowHidden");
 DEFINE_STRING_LOCAL(s_file_show_save_key, "FileShowSave");
 DEFINE_STRING_LOCAL(s_file_sort_order_key, "FileSortOrder");
@@ -87,7 +89,7 @@ static const setting_t __far setting_file_show_saves = {
 static const setting_t __far setting_file_hide_icons = {
     s_file_hide_icons_key,
     LK_SETTINGS_FILE_HIDE_ICONS_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_FLAG,
     0,
     .flag = {
@@ -182,7 +184,7 @@ static const setting_t __far setting_scroll_long_names = {
 
 static const setting_category_t __far settings_file = {
     LK_SETTINGS_FILE_KEY,
-    0,
+    NO_HELP,
     &settings_interface,
     7,
     {
@@ -199,7 +201,7 @@ static const setting_category_t __far settings_file = {
 static const setting_t __far setting_file = {
     NULL,
     LK_SETTINGS_FILE_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     NULL,
@@ -216,7 +218,7 @@ static void settings_display_orientation_name(uint16_t value, char *buf, int buf
     strncpy(buf, lang_keys[settings_display_orientation_table[value]], buf_len);
 }
 
-static void settings_display_orientation_on_change(const struct setting *set) {
+static void settings_display_orientation_on_change(const setting_t __far *set) {
     if (settings.display_orientation > SETTING_DISPLAY_ORIENTATION_AUTO) {
         bitmap_set_screen_rotation(settings.display_orientation == SETTING_DISPLAY_ORIENTATION_VERTICAL);
     }
@@ -226,7 +228,7 @@ static void settings_display_orientation_on_change(const struct setting *set) {
 static const setting_t __far setting_display_orientation = {
     s_display_orientation_key,
     LK_SETTINGS_DISPLAY_ORIENTATION,
-    0,
+    NO_HELP,
     SETTING_TYPE_CHOICE_BYTE,
     SETTING_FLAG_CHOICE_LIST,
     settings_display_orientation_on_change,
@@ -267,7 +269,7 @@ void settings_language_update(void) {
     lang_keys = settings_language_table[settings.language];
 }
 
-static void settings_language_on_change(const struct setting *set) {
+static void settings_language_on_change(const setting_t __far *set) {
     settings_language_update();
 }
 
@@ -278,7 +280,7 @@ static void settings_language_name(uint16_t value, char *buf, int buf_len) {
 const setting_t __far setting_language = {
     s_language,
     LK_SETTINGS_LANGUAGE_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CHOICE_BYTE,
     SETTING_FLAG_CHOICE_LIST,
     settings_language_on_change,
@@ -355,7 +357,7 @@ static const setting_t __far setting_cart_mcu_spi_speed = {
     }
 };
 
-static void setting_cart_set_rtc_time_action(const struct setting *set) {
+static void setting_cart_set_rtc_time_action(const setting_t __far *set) {
     bitmap_set_screen_force_horizontal(true);
     int16_t result = ui_rtc_clock();
     bitmap_set_screen_force_horizontal(false);
@@ -366,13 +368,13 @@ static void setting_cart_set_rtc_time_action(const struct setting *set) {
 static const setting_t __far setting_cart_set_rtc_time = {
     NULL,
     LK_SETTINGS_CART_SET_RTC_TIME,
-    NULL,
+    NO_HELP,
     SETTING_TYPE_ACTION,
     0,
     setting_cart_set_rtc_time_action
 };
 
-void setting_factory_reset_action(const struct setting *set) {
+void setting_factory_reset_action(const setting_t __far *set) {
     ui_popup_dialog_config_t dlg = {0};
 
     ui_layout_bars_pattern();
@@ -393,7 +395,7 @@ void setting_factory_reset_action(const struct setting *set) {
 static const setting_t __far setting_factory_reset = {
     NULL,
     LK_SETTINGS_FACTORY_RESET,
-    NULL,
+    NO_HELP,
     SETTING_TYPE_ACTION,
     0,
     setting_factory_reset_action
@@ -401,7 +403,7 @@ static const setting_t __far setting_factory_reset = {
 
 static const setting_category_t __far settings_sys_advanced = {
     LK_SETTINGS_ADVANCED_KEY,
-    0,
+    NO_HELP,
     &settings_system,
     4,
     {
@@ -415,7 +417,7 @@ static const setting_category_t __far settings_sys_advanced = {
 static const setting_t __far setting_sys_advanced = {
     NULL,
     LK_SETTINGS_ADVANCED_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     NULL,
@@ -424,7 +426,7 @@ static const setting_t __far setting_sys_advanced = {
 
 static const setting_category_t __far settings_system = {
     LK_SETTINGS_SYSTEM_KEY,
-    0,
+    NO_HELP,
     &settings_root,
     3,
     {
@@ -437,23 +439,23 @@ static const setting_category_t __far settings_system = {
 static const setting_t __far setting_system = {
     NULL,
     LK_SETTINGS_SYSTEM_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     NULL,
     .category = { &settings_system }
 };
 
-static void settings_theme_bar_on_change(const struct setting *set) {
+static void settings_theme_bar_on_change(const setting_t __far *set) {
     ui_layout_bars();
     ui_init_palettes();
 }
 
-static void settings_theme_color_on_change(const struct setting *set) {
+static void settings_theme_color_on_change(const setting_t __far *set) {
     ui_init_palettes();
 }
 
-static void setting_theme_reset_colors_action(const struct setting *set) {
+static void setting_theme_reset_colors_action(const setting_t __far *set) {
     ui_popup_list_config_t lst;
     memset(&lst, 0, sizeof(ui_popup_list_config_t));
     lst.option[0] = lang_keys[LK_SETTINGS_THEME_LIGHT];
@@ -486,7 +488,7 @@ static const setting_t __far setting_theme_reset_colors = {
 static const setting_t __far setting_theme_background_color = {
     NULL,
     LK_SETTINGS_THEME_BACKGROUND_COLOR,
-    0,
+    NO_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -496,7 +498,7 @@ static const setting_t __far setting_theme_background_color = {
 static const setting_t __far setting_theme_foreground_color = {
     NULL,
     LK_SETTINGS_THEME_FOREGROUND_COLOR,
-    0,
+    NO_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -528,7 +530,7 @@ static const setting_t __far setting_txtview_font_size = {
     }
 };
 
-static void setting_theme_diable_wallpaper_action(const struct setting *set) {
+static void setting_theme_diable_wallpaper_action(const setting_t __far *set) {
     ui_popup_list_config_t lst;
     memset(&lst, 0, sizeof(ui_popup_list_config_t));
     lst.option[0] = lang_keys[LK_WALLPAPER_SHARED];
@@ -573,7 +575,7 @@ static void settings_theme_bar_style_name(uint16_t value, char *buf, int buf_len
 static const setting_t __far setting_theme_tbar_style = {
     NULL,
     LK_SETTINGS_THEME_STYLE,
-    0,
+    NO_HELP,
     SETTING_TYPE_CHOICE_BYTE,
     SETTING_FLAG_CHOICE_LIST,
     settings_theme_bar_on_change,
@@ -589,7 +591,7 @@ static const setting_t __far setting_theme_tbar_style = {
 static const setting_t __far setting_theme_tbar_background_color_a = {
     NULL,
     LK_SETTINGS_THEME_BACKGROUND_COLOR,
-    0,
+    NO_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -609,14 +611,14 @@ static const setting_t __far setting_theme_tbar_background_color_b = {
 static const setting_t __far setting_theme_tbar_foreground_color = {
     NULL,
     LK_SETTINGS_THEME_FOREGROUND_COLOR,
-    0,
+    NO_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
     .color = { &(THEME_MEM_HEADER->tbar.foreground_color) }
 };
 
-static void setting_theme_tbar_reset_colors_action(const struct setting *set) {
+static void setting_theme_tbar_reset_colors_action(const setting_t __far *set) {
     theme_reset_bar(&THEME_MEM_HEADER->tbar);
     ui_init_palettes();
 }
@@ -624,7 +626,7 @@ static void setting_theme_tbar_reset_colors_action(const struct setting *set) {
 static const setting_t __far setting_theme_tbar_reset_colors = {
     NULL,
     LK_SETTINGS_THEME_RESET_COLORS,
-    0,
+    NO_HELP,
     SETTING_TYPE_ACTION,
     0,
     setting_theme_tbar_reset_colors_action
@@ -632,7 +634,7 @@ static const setting_t __far setting_theme_tbar_reset_colors = {
 
 static const setting_category_t __far settings_theme_tbar = {
     LK_SETTINGS_THEME_TBAR_KEY,
-    0,
+    NO_HELP,
     &settings_theme,
     5,
     {
@@ -647,7 +649,7 @@ static const setting_category_t __far settings_theme_tbar = {
 static const setting_t __far setting_theme_tbar = {
     NULL,
     LK_SETTINGS_THEME_TBAR_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     NULL,
@@ -657,7 +659,7 @@ static const setting_t __far setting_theme_tbar = {
 static const setting_t __far setting_theme_bbar_style = {
     NULL,
     LK_SETTINGS_THEME_STYLE,
-    0,
+    NO_HELP,
     SETTING_TYPE_CHOICE_BYTE,
     SETTING_FLAG_CHOICE_LIST,
     settings_theme_bar_on_change,
@@ -673,7 +675,7 @@ static const setting_t __far setting_theme_bbar_style = {
 static const setting_t __far setting_theme_bbar_background_color_a = {
     NULL,
     LK_SETTINGS_THEME_BACKGROUND_COLOR,
-    0,
+    NO_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -693,14 +695,14 @@ static const setting_t __far setting_theme_bbar_background_color_b = {
 static const setting_t __far setting_theme_bbar_foreground_color = {
     NULL,
     LK_SETTINGS_THEME_FOREGROUND_COLOR,
-    0,
+    NO_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
     .color = { &(THEME_MEM_HEADER->bbar.foreground_color) }
 };
 
-static void setting_theme_bbar_reset_colors_action(const struct setting *set) {
+static void setting_theme_bbar_reset_colors_action(const setting_t __far *set) {
     theme_reset_bar(&THEME_MEM_HEADER->bbar);
     ui_init_palettes();
 }
@@ -708,7 +710,7 @@ static void setting_theme_bbar_reset_colors_action(const struct setting *set) {
 static const setting_t __far setting_theme_bbar_reset_colors = {
     NULL,
     LK_SETTINGS_THEME_RESET_COLORS,
-    0,
+    NO_HELP,
     SETTING_TYPE_ACTION,
     0,
     setting_theme_bbar_reset_colors_action
@@ -716,7 +718,7 @@ static const setting_t __far setting_theme_bbar_reset_colors = {
 
 static const setting_category_t __far settings_theme_bbar = {
     LK_SETTINGS_THEME_BBAR_KEY,
-    0,
+    NO_HELP,
     &settings_theme,
     5,
     {
@@ -731,7 +733,7 @@ static const setting_category_t __far settings_theme_bbar = {
 static const setting_t __far setting_theme_bbar = {
     NULL,
     LK_SETTINGS_THEME_BBAR_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     NULL,
@@ -740,7 +742,7 @@ static const setting_t __far setting_theme_bbar = {
 
 static const setting_category_t __far settings_theme = {
     LK_SETTINGS_THEME_KEY,
-    0,
+    NO_HELP,
     &settings_interface,
     6,
     {
@@ -753,7 +755,7 @@ static const setting_category_t __far settings_theme = {
     }
 };
 
-static void settings_theme_open(const struct setting *set) {
+static void settings_theme_open(const setting_t __far *set) {
     outportb(WS_CART_BANK_FLASH_PORT, WS_CART_BANK_FLASH_ENABLE);
     ws_bank_ram_set(theme_get_bank());
 }
@@ -761,7 +763,7 @@ static void settings_theme_open(const struct setting *set) {
 static const setting_t __far setting_theme = {
     NULL,
     LK_SETTINGS_THEME_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     settings_theme_open,
@@ -810,7 +812,7 @@ static const setting_t __far setting_repeat_next_delay = {
 
 static const setting_category_t __far settings_controls = {
     LK_SETTINGS_CONTROLS_KEY,
-    0,
+    NO_HELP,
     &settings_root,
     2,
     {
@@ -822,14 +824,14 @@ static const setting_category_t __far settings_controls = {
 static const setting_t __far setting_controls = {
     NULL,
     LK_SETTINGS_CONTROLS_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     NULL,
     .category = { &settings_controls }
 };
 
-static void setting_about_action(const struct setting *set) {
+static void setting_about_action(const setting_t __far *set) {
     ui_about();
     ui_layout_bars();
 }
@@ -837,13 +839,13 @@ static void setting_about_action(const struct setting *set) {
 static const setting_t __far setting_about = {
     NULL,
     LK_SETTINGS_ABOUT,
-    NULL,
+    NO_HELP,
     SETTING_TYPE_ACTION,
     SETTING_FLAG_ACTION_NO_ARROW,
     setting_about_action
 };
 
-static void setting_about_cartridge_action(const struct setting *set) {
+static void setting_about_cartridge_action(const setting_t __far *set) {
     ui_about_cartridge();
     ui_layout_bars();
 }
@@ -851,7 +853,7 @@ static void setting_about_cartridge_action(const struct setting *set) {
 static const setting_t __far setting_about_cartridge = {
     NULL,
     LK_SETTINGS_SYS_INFO_MY_CARTRIDGE,
-    NULL,
+    NO_HELP,
     SETTING_TYPE_ACTION,
     SETTING_FLAG_ACTION_NO_ARROW,
     setting_about_cartridge_action
@@ -859,7 +861,7 @@ static const setting_t __far setting_about_cartridge = {
 
 static const setting_category_t __far settings_sys_info = {
     LK_SETTINGS_SYS_INFO,
-    0,
+    NO_HELP,
     &settings_root,
     2,
     {
@@ -871,7 +873,7 @@ static const setting_category_t __far settings_sys_info = {
 static const setting_t __far setting_sys_info = {
     NULL,
     LK_SETTINGS_SYS_INFO,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     NULL,
@@ -880,7 +882,7 @@ static const setting_t __far setting_sys_info = {
 
 static const setting_category_t __far settings_interface = {
     LK_SETTINGS_INTERFACE_KEY,
-    0,
+    NO_HELP,
     &settings_root,
     4,
     {
@@ -894,7 +896,7 @@ static const setting_category_t __far settings_interface = {
 static const setting_t __far setting_interface = {
     NULL,
     LK_SETTINGS_INTERFACE_KEY,
-    0,
+    NO_HELP,
     SETTING_TYPE_CATEGORY,
     0,
     NULL,
@@ -903,7 +905,7 @@ static const setting_t __far setting_interface = {
 
 const setting_category_t __far settings_root = {
     LK_SETTINGS_KEY,
-    0,
+    NO_HELP,
     NULL,
     5,
     {
