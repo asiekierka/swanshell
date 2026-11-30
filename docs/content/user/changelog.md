@@ -14,6 +14,7 @@ weight: 100
 - Added: Italian translation. (mariovirgili)
 - Changed: Updated translations: German (Generic), Japanese (bigmoonur).
 - Changed: Updated Uxn core implementation.
+- Fixed: Incorrect timestamps on written files.
 - Fixed: Minor reliability improvements.
 - Fixed: "Scroll long names" option not being stored properly in `CONFIG.INI`.
 - Fixed: Sweep handling bug in GB .VGM player.
