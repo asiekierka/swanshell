@@ -69,7 +69,16 @@ int theme_add_wallpaper(uint16_t feature, const char __far *path) {
 
         ui_unload_wallpaper();
         uint8_t __far *bmp_palette = MK_FP(0x1000, 14 + bmp->header_size);
-        bmp_convert_palette_to_rgb4(palette, bmp_palette, color_count, bmp_loader_flags);
+
+        int palette_offset = color_count < 16 ? 1 : 0;
+        bmp_convert_palette_to_rgb4(palette + palette_offset, bmp_palette, color_count, bmp_loader_flags);
+        palette[0] = palette[palette_offset];
+        if (palette_offset) {
+            // Color 0 is always transparent. To better support shadow tricks on the wallpaper,
+            // try to move <= 15-color BMPs to use indices 1..15, as opposed to 0..14.
+            bmp_loader_flags |= BMP_LOADER_FLAG_4BPP_ADD_1;
+        }
+
         result = bmp_convert_data(bmp->width, bmp->height, pitch, bmp->bpp, bmp_loader_dest, data, bmp_loader_flags);
         if (result) {
             return result;

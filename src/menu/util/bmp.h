@@ -45,6 +45,7 @@ typedef struct {
 
 #define BMP_LOADER_FLAG_4BPP 0x0001
 #define BMP_LOADER_FLAG_PACKED 0x0002
+#define BMP_LOADER_FLAG_4BPP_ADD_1 0x0004
 
 static inline bool bmp_is_header_valid(const bmp_header_t __far *bmp) {
     return !(bmp->magic != BMP_MAGIC || bmp->header_size < BMP_MIN_HEADER_SIZE ||

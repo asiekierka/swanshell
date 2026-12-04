@@ -100,10 +100,19 @@ int bmp_convert_data(uint16_t width, uint16_t height, uint16_t pitch, uint16_t b
         return ERR_FILE_FORMAT_INVALID;
     }
     if ((flags & (BMP_LOADER_FLAG_4BPP | BMP_LOADER_FLAG_PACKED)) == BMP_LOADER_FLAG_4BPP) {
-        for (uint8_t y = 0; y < height; y++) {
-            uint32_t *line_dst = ((uint32_t*) dest) + y;
-            for (uint8_t x = 0; x < width; x += 8, line_dst += WS_DISPLAY_HEIGHT_TILES * 8) {
-                *line_dst = wsx_planar_convert_4bpp_packed_row(*line_dst);
+        if (flags & BMP_LOADER_FLAG_4BPP_ADD_1) {
+            for (uint8_t y = 0; y < height; y++) {
+                uint32_t *line_dst = ((uint32_t*) dest) + y;
+                for (uint8_t x = 0; x < width; x += 8, line_dst += WS_DISPLAY_HEIGHT_TILES * 8) {
+                    *line_dst = wsx_planar_convert_4bpp_packed_row(*line_dst + 0x11111111);
+                }
+            }
+        } else {
+            for (uint8_t y = 0; y < height; y++) {
+                uint32_t *line_dst = ((uint32_t*) dest) + y;
+                for (uint8_t x = 0; x < width; x += 8, line_dst += WS_DISPLAY_HEIGHT_TILES * 8) {
+                    *line_dst = wsx_planar_convert_4bpp_packed_row(*line_dst);
+                }
             }
         }
     }
