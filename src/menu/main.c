@@ -171,6 +171,10 @@ void main(void) {
 		} else {
 			ui_dialog_error_check(result, lang_keys[LK_ERROR_TITLE_SETTINGS_LOAD], 0);
 		}
+
+		if (settings.file_flags & SETTING_DEV_FORCE_MONO) {
+		    ui_init();
+		}
 	}
 
 	theme_init();

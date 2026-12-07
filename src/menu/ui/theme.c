@@ -179,18 +179,29 @@ void theme_reset_bar(theme_bar_t __far *bar) {
     bar->foreground_color = 0xFFF;
 }
 
+static void theme_upgrade(void) {
+    ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
+        theme_header_t __far* header = THEME_MEM_HEADER;
+
+        if (header->version < 2) {
+            header->dialog_color = header->background_color;
+        }
+
+        header->version = THEME_VERSION;
+    });
+}
+
 void theme_reset(void) {
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
         theme_header_t __far* header = THEME_MEM_HEADER;
         memset(header, 0, sizeof(theme_header_t));
         header->magic = THEME_MAGIC;
-        header->version = THEME_VERSION;
-        header->features = 0;
         header->background_color = 0xFFF;
         header->foreground_color = 0x000;
         theme_reset_bar(&header->tbar);
         theme_reset_bar(&header->bbar);
     });
+    theme_upgrade();
 }
 
 __attribute__((noinline))
@@ -198,7 +209,11 @@ static int _theme_load(void) {
     theme_header_t __far* header = THEME_MEM_HEADER;
     // Clear magic to catch failed reads
     header->magic = 0;
-    return f_read_unbanked(header, s_path_theme_dat, 65535, NULL);
+    int result = f_read_unbanked(header, s_path_theme_dat, 65535, NULL);
+    if (result != FR_OK) return result;
+
+    theme_upgrade();
+    return FR_OK;
 }
 
 int theme_init(void) {

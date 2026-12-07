@@ -222,6 +222,12 @@ reload_menu:
 
                 if (s->type == SETTING_TYPE_FLAG) {
                     *s->flag.value ^= (1 << s->flag.bit);
+
+                    if (s->flag.value == &settings.file_flags && s->flag.bit == SETTING_DEV_FORCE_MONO_SHIFT) {
+                        ui_init();
+                        reload_required = true;
+                        reinit_ui = true;
+                    }
                 } else if (s->type == SETTING_TYPE_CHOICE_BYTE) {
                     uint8_t __far* value_ptr = s->choice.value;
                     uint8_t value = (*value_ptr >> s->choice.shift) & s->choice.mask;

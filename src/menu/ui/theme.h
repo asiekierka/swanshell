@@ -21,7 +21,7 @@
 #include <wonderful.h>
 
 #define THEME_MAGIC 0x7433
-#define THEME_VERSION 1
+#define THEME_VERSION 2
 
 #define THEME_FEATURE_WALLPAPER_HORIZONTAL 0x0001
 #define THEME_FEATURE_WALLPAPER_VERTICAL 0x0002
@@ -54,8 +54,9 @@ typedef struct {
     uint16_t background_color;
     uint16_t foreground_color;
     theme_bar_t tbar, bbar;
+    uint16_t dialog_color;
 
-    uint8_t pad[512 - 22];
+    uint8_t pad[512 - 24];
 } theme_header_t;
 
 _Static_assert(sizeof(theme_header_t) == 512, "Invalid theme header size");

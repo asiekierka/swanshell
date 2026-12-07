@@ -11,6 +11,7 @@ weight: 100
   - In addition, 16-color .BMP files can now be "Set as wallpaper" - separately
     for horizontal and vertical orientations.
   - The result is stored as a separate file, `/NILESWAN/THEME.DAT`.
+- Added: Advanced option: "Force monochrome UI"
 - Added: Italian translation. (mariovirgili)
 - Changed: Improved compatibility with .fx programs on monochrome consoles.
 - Changed: Updated translations: German (Generic), Japanese (bigmoonur).

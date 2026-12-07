@@ -46,6 +46,7 @@ DEFINE_STRING_LOCAL(s_file_hide_icons_key, "FileHideIcons");
 DEFINE_STRING_LOCAL(s_program_fast_sram_key, "ProgFastSRAM");
 DEFINE_STRING_LOCAL(s_program_verify_saves_key, "ProgVerifySave");
 DEFINE_STRING_LOCAL(s_program_fx_bios_key, "ProgFxCmptBios");
+DEFINE_STRING_LOCAL(s_force_mono_key, "ForceMono");
 DEFINE_STRING_LOCAL(s_cart_mcu_spi_speed_key, "CartMcuSpiSpeed");
 DEFINE_STRING_LOCAL(s_display_orientation_key, "DispOrient");
 DEFINE_STRING_LOCAL(s_language, "Language");
@@ -392,6 +393,19 @@ void setting_factory_reset_action(const setting_t __far *set) {
     }
 }
 
+static const setting_t __far setting_force_mono = {
+    s_force_mono_key,
+    LK_SETTINGS_DEV_FORCE_MONO,
+    LK_SETTINGS_DEV_FORCE_MONO_HELP,
+    SETTING_TYPE_FLAG,
+    0,
+    .flag = {
+        &settings.file_flags,
+        SETTING_DEV_FORCE_MONO_SHIFT,
+        LK_NO, LK_YES
+    }
+};
+
 static const setting_t __far setting_factory_reset = {
     NULL,
     LK_SETTINGS_FACTORY_RESET,
@@ -405,11 +419,12 @@ static const setting_category_t __far settings_sys_advanced = {
     LK_SETTINGS_ADVANCED_KEY,
     NO_HELP,
     &settings_system,
-    4,
+    5,
     {
         &setting_program_fast_sram,
         &setting_cart_mcu_spi_speed,
         &setting_program_fx_bios,
+        &setting_force_mono,
         &setting_factory_reset
     }
 };
@@ -465,10 +480,12 @@ static void setting_theme_reset_colors_action(const setting_t __far *set) {
     switch (result) {
     case 0: {
         THEME_MEM_HEADER->background_color = 0xFFF;
+        THEME_MEM_HEADER->dialog_color = 0xFFF;
         THEME_MEM_HEADER->foreground_color = 0x000;
     } break;
     case 1: {
         THEME_MEM_HEADER->background_color = 0x000;
+        THEME_MEM_HEADER->dialog_color = 0x000;
         THEME_MEM_HEADER->foreground_color = 0xFFF;
     } break;
     }
@@ -503,6 +520,16 @@ static const setting_t __far setting_theme_foreground_color = {
     0,
     settings_theme_color_on_change,
     .color = { &(THEME_MEM_HEADER->foreground_color) }
+};
+
+static const setting_t __far setting_theme_dialog_color = {
+    NULL,
+    LK_SETTINGS_THEME_DIALOG_COLOR,
+    LK_SETTINGS_THEME_DIALOG_COLOR_HELP,
+    SETTING_TYPE_COLOR,
+    0,
+    settings_theme_color_on_change,
+    .color = { &(THEME_MEM_HEADER->dialog_color) }
 };
 
 /* static const setting_t __far setting_theme_accent_color = {
@@ -744,11 +771,12 @@ static const setting_category_t __far settings_theme = {
     LK_SETTINGS_THEME_KEY,
     NO_HELP,
     &settings_interface,
-    6,
+    7,
     {
         &setting_theme_disable_wallpaper,
         &setting_theme_reset_colors,
         &setting_theme_background_color,
+        &setting_theme_dialog_color,
         &setting_theme_foreground_color,
         &setting_theme_tbar,
         &setting_theme_bbar

@@ -166,6 +166,12 @@ msgstr "BIOS variant for .fx loader"
 msgid "SETTINGS_PROG_FX_BIOS_HELP"
 msgstr "The BIOS variant used by .fx programs.\n\nFor serial communication, Native uses the USB port, Compatible uses the console EXT port."
 
+msgid "SETTINGS_DEV_FORCE_MONO"
+msgstr "Force monochrome UI"
+
+msgid "SETTINGS_DEV_FORCE_MONO_HELP"
+msgstr "Forces monochrome UI on color consoles. Useful for testing themes and UI code changes."
+
 msgid "SETTINGS_PROG_VERIFY_SAVES"
 msgstr "Verify written save data"
 
@@ -228,6 +234,12 @@ msgstr "Secondary background color, used in gradients."
 
 msgid "SETTINGS_THEME_FOREGROUND_COLOR"
 msgstr "Foreground color"
+
+msgid "SETTINGS_THEME_DIALOG_COLOR"
+msgstr "Dialog color"
+
+msgid "SETTINGS_THEME_DIALOG_COLOR_HELP"
+msgstr "Background color for dialogs, pop-ups, etc."
 
 msgid "SETTINGS_THEME_RESET_COLORS"
 msgstr "Reset colors"

@@ -256,16 +256,16 @@ void ui_init_palettes(void) {
                 if (!ui_has_wallpaper())
                     WS_DISPLAY_COLOR_MEM(0)[0] = header->background_color;
                 WS_DISPLAY_COLOR_MEM(0)[1] = header->foreground_color;
-                WS_DISPLAY_COLOR_MEM(0)[2] = header->background_color;
+                WS_DISPLAY_COLOR_MEM(0)[2] = header->dialog_color;
                 WS_DISPLAY_COLOR_MEM(0)[3] = header->foreground_color;
-                WS_DISPLAY_COLOR_MEM(1)[3] = header->background_color;
+                WS_DISPLAY_COLOR_MEM(1)[3] = header->dialog_color;
                 WS_DISPLAY_COLOR_MEM(1)[2] = header->foreground_color;
-                WS_DISPLAY_COLOR_MEM(1)[1] = header->background_color;
+                WS_DISPLAY_COLOR_MEM(1)[1] = header->dialog_color;
             } else {
                 outportb(WS_SCR_PAL_2_PORT + 1, ui_rgb_to_shade(header->tbar.background_col_a) | (ui_rgb_to_shade(header->tbar.foreground_color) << 4));
                 outportb(WS_SCR_PAL_3_PORT + 1, ui_rgb_to_shade(header->bbar.background_col_a) | (ui_rgb_to_shade(header->bbar.foreground_color) << 4));
 
-                int bg_shade = ui_rgb_to_shade(header->background_color);
+                int bg_shade = ui_rgb_to_shade(header->dialog_color);
                 int fg_shade = ui_rgb_to_shade(header->foreground_color);
 
                 outportb(WS_SCR_PAL_0_PORT, (fg_shade << 4) | bg_shade);
@@ -281,19 +281,19 @@ void ui_init(void) {
     ui_hide();
     icons_visible = 0;
     wallpaper_status = 0;
+    bool color = ws_system_is_color_model();
 
     // initialize palettes
-#ifdef CONFIG_DEBUG_FORCE_MONO
-    if (0) {
-#else
-    if (ws_system_is_color_model()) {
-#endif
+    if (color && !(settings.file_flags & SETTING_DEV_FORCE_MONO)) {
         ws_system_set_mode(WS_MODE_COLOR_4BPP);
         ui_bitmap = BITMAP(WS_TILE_4BPP_MEM(0), WS_DISPLAY_WIDTH_TILES, WS_DISPLAY_HEIGHT_TILES, 4);
 
         // Initialize tile 511 as wallpaper stand-in
         ws_memset32(WS_TILE_4BPP_MEM(0x1FF), 0x0000FF00, 32);
     } else {
+        if (color) {
+            ws_system_set_mode(WS_MODE_MONO);
+        }
         ui_bitmap = BITMAP(WS_TILE_MEM(0), WS_DISPLAY_WIDTH_TILES, WS_DISPLAY_HEIGHT_TILES, 2);
     }
     ui_init_palettes();

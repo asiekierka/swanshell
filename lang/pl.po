@@ -94,6 +94,12 @@ msgstr "Wariant BIOS dla .fx"
 msgid "SETTINGS_PROG_FX_BIOS_HELP"
 msgstr "Wariant BIOSu używany przez programy .fx.\n\nDo komunikacji serial, Natywny używa port USB, Kompatybilny zaś portu EXT konsoli."
 
+msgid "SETTINGS_DEV_FORCE_MONO"
+msgstr "Wymuś monochromatyczne UI"
+
+msgid "SETTINGS_DEV_FORCE_MONO_HELP"
+msgstr "Wymuś monochromatyczne UI na konsolach Color. Użyteczne do testowania motywów oraz zmian w kodzie UI."
+
 msgid "SETTINGS_PROG_VERIFY_SAVES"
 msgstr "Weryfikuj skopiowane dane zapisu"
 
