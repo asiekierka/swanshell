@@ -12,6 +12,7 @@ weight: 100
     for horizontal and vertical orientations.
   - The result is stored as a separate file, `/NILESWAN/THEME.DAT`.
 - Added: Italian translation. (mariovirgili)
+- Changed: Improved compatibility with .fx programs on monochrome consoles.
 - Changed: Updated translations: German (Generic), Japanese (bigmoonur).
 - Changed: Updated Uxn core implementation.
 - Fixed: Incorrect timestamps on written files.
