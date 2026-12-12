@@ -53,7 +53,8 @@ static uint8_t wallpaper_status;
 
 static void ui_fill_bar(uint16_t y, uint8_t style) {
     if (!ws_system_is_color_active()) {
-        style = THEME_BAR_STYLE_SOLID;
+	    bitmap_rect_fill(&ui_bitmap, 0, y, screen_width, 8, BITMAP_COLOR_2BPP(2));
+	    return;
     }
     switch (style) {
     case THEME_BAR_STYLE_SOLID: {

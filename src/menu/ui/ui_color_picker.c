@@ -71,7 +71,7 @@ static void draw_colorbar_mono(uint8_t y, uint8_t start_palette, uint16_t rgb, u
 
     // Draw rectangles
     bitmap_rect_fill(&ui_bitmap, COLORBAR_X, full_redraw ? y : y + COLORBAR_SEL_Y,
-        COLORBAR_WIDTH, full_redraw ? COLORBAR_ENTRY_HEIGHT : COLORBAR_SEL_HEIGHT, BITMAP_COLOR_2BPP(0));
+        COLORBAR_WIDTH, full_redraw ? COLORBAR_ENTRY_HEIGHT : COLORBAR_SEL_HEIGHT, BITMAP_COLOR_2BPP(2));
     // TODO: vertical mode support
     for (int i = full_redraw ? 0 : 4; i < (full_redraw ? 16 : 12); i += 4) {
         bitmap_draw_glyph(&ui_bitmap, COLORBAR_X, y + i, COLORBAR_WIDTH, 4, 0, colorbar_mono_gradient);
