@@ -518,6 +518,12 @@ msgstr "Pasek tytułowy"
 msgid "SETTINGS_THEME_BBAR_KEY"
 msgstr "Pasek statusu"
 
+msgid "SETTINGS_THEME_SELECTION_TRANSPARENCY"
+msgstr "Przezroczystość tła zaznaczenia"
+
+msgid "SETTINGS_THEME_SELECTION_TRANSPARENCY_HELP"
+msgstr "Jak przezroczyste jest tło zaznaczenia nałożone na tapetę.\n0% - Tapeta w pełni widoczna\n100% - Kolor zaznaczenia w pełni widoczny"
+
 msgid "SETTINGS_THEME_BACKGROUND_COLOR"
 msgstr "Kolor tła"
 

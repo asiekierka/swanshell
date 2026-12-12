@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <ws.h>
 #include <ws/display.h>
+#include <ws/memory.h>
 #include <ws/system.h>
 #include <wsx/planar_convert.h>
 #include "bitmap.h"
@@ -207,8 +208,8 @@ void ui_init_palettes() {
     }
 
     if (theme_initialized()) {
-        ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_get_bank(), {
-            theme_header_t __far *header = THEME_MEM_HEADER;
+        ws_bank_with_rom0(theme_get_bank(), {
+            theme_header_t __far *header = THEME_MEM_HEADER(WS_ROM0_SEGMENT);
             if (color) {
                 WS_DISPLAY_COLOR_MEM(UI_PAL_TBAR)[1] = header->tbar.foreground_color;
                 for (int i = 0; i < 7; i++) {
@@ -234,6 +235,7 @@ void ui_init_palettes() {
                 if (!ui_has_wallpaper()) {
                     WS_DISPLAY_COLOR_MEM(4)[0] = header->background_color;
                     WS_DISPLAY_COLOR_MEM(4)[2] = header->background_color;
+                    WS_DISPLAY_COLOR_MEM(5)[2] = header->foreground_color;
                 }
 
                 ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(0) + 4, gfx_icons_palcolor + 8, gfx_icons_palcolor_size - 8);
@@ -359,8 +361,11 @@ static inline bool ui_load_wallpaper(uint16_t feature) {
 #else
             INIT_SCREEN_PATTERN(ui_screen_bg, WS_SCREEN_ATTR_PALETTE(UI_PAL_WALLPAPER), WS_SCREEN_ATTR_BANK(1));
 #endif
-
-            ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(UI_PAL_WALLPAPER), data, 32);
+			ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(UI_PAL_WALLPAPER), data, 32);
+			uint8_t translucency = THEME_MEM_HEADER(WS_ROM0_SEGMENT)->selection_translucency;
+            for (int i = 1; i < 16; i++) {
+            	WS_DISPLAY_COLOR_MEM(5)[i] = color_rgb4_mix(WS_DISPLAY_COLOR_MEM(1)[2], WS_DISPLAY_COLOR_MEM(4)[i], translucency << 4);
+            }
             ws_gdma_copyp(WS_TILE_4BPP_MEM(512), data + 32, 16128);
             return true;
         }
@@ -416,9 +421,9 @@ void ui_layout_bars_clear(void) {
 
 void ui_layout_bars_init(void) {
     ui_layout_bars_pattern();
-    ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_get_bank(), {
-        ui_fill_bar(0, theme_initialized() ? (THEME_MEM_HEADER->tbar.background_col_a >> THEME_BAR_STYLE_SHIFT) : 0);
-        ui_fill_bar(screen_height - 8, theme_initialized() ? (THEME_MEM_HEADER->bbar.background_col_a >> THEME_BAR_STYLE_SHIFT) : 0);
+    ws_bank_with_rom0(theme_get_bank(), {
+        ui_fill_bar(0, theme_initialized() ? (THEME_MEM_HEADER(WS_ROM0_SEGMENT)->tbar.background_col_a >> THEME_BAR_STYLE_SHIFT) : 0);
+        ui_fill_bar(screen_height - 8, theme_initialized() ? (THEME_MEM_HEADER(WS_ROM0_SEGMENT)->bbar.background_col_a >> THEME_BAR_STYLE_SHIFT) : 0);
     });
 }
 

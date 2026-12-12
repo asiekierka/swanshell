@@ -70,6 +70,7 @@ DEFINE_STRING(s_path_plugin_uxn, "/NILESWAN/PLUG_UXN.BIN");
 DEFINE_STRING(s_error_unknown, "Error %d");
 
 DEFINE_STRING(s_milliseconds_tpl, "%d ms");
+DEFINE_STRING(s_percent_tpl, "%d%%");
 
 DEFINE_STRING(s_path_fbin, "/NILESWAN/fbin");
 DEFINE_STRING(s_path_athenabios_compatible, "/NILESWAN/BIOSATHC.RAW");

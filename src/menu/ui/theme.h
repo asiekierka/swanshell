@@ -28,7 +28,7 @@
 #define THEME_FEATURE_WALLPAPER_SHARED 0x0004
 #define THEME_FEATURE_MONO_DARK_MODE 0x0008
 
-#define THEME_MEM_HEADER ((theme_header_t __far*) MK_FP(0x1000, 0x0000))
+#define THEME_MEM_HEADER(seg) ((theme_header_t __far*) MK_FP((seg), 0x0000))
 
 #define THEME_BAR_STYLE_SOLID 0x0
 #define THEME_BAR_STYLE_TRANSPARENT 0x1
@@ -56,8 +56,14 @@ typedef struct {
     uint16_t foreground_color;
     theme_bar_t tbar, bbar;
     uint16_t dialog_color;
+    /**
+     * Background translucency.
+     * 0 = foreground color is fully visible on selection
+     * 16 = wallpaper is fully visible on selection
+     */
+    uint8_t selection_translucency;
 
-    uint8_t pad[512 - 24];
+    uint8_t pad[512 - 25];
 } theme_header_t;
 
 _Static_assert(sizeof(theme_header_t) == 512, "Invalid theme header size");

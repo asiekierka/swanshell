@@ -223,6 +223,12 @@ msgstr "Gradient (Horizontal)"
 msgid "SETTINGS_THEME_BAR_STYLE_GRADIENT_UD"
 msgstr "Gradient (Vertical)"
 
+msgid "SETTINGS_THEME_SELECTION_TRANSPARENCY"
+msgstr "Selection transparency"
+
+msgid "SETTINGS_THEME_SELECTION_TRANSPARENCY_HELP"
+msgstr "How transparent the selection solid color is in front of the wallpaper.\n0% - Wallpaper fully visible\n100% - Selection color fully visible"
+
 msgid "SETTINGS_THEME_BACKGROUND_COLOR"
 msgstr "Background color"
 

@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <ws/display.h>
+#include <ws/memory.h>
 #include <ws/system.h>
 
 #include "cart/status.h"
@@ -478,14 +479,14 @@ static void setting_theme_reset_colors_action(const setting_t __far *set) {
     theme_set_mono_dark_mode(result != 0);
     switch (result) {
     case 0: {
-        THEME_MEM_HEADER->background_color = 0xFFF;
-        THEME_MEM_HEADER->dialog_color = 0xFFF;
-        THEME_MEM_HEADER->foreground_color = 0x000;
+        THEME_MEM_HEADER(WS_SRAM_SEGMENT)->background_color = 0xFFF;
+        THEME_MEM_HEADER(WS_SRAM_SEGMENT)->dialog_color = 0xFFF;
+        THEME_MEM_HEADER(WS_SRAM_SEGMENT)->foreground_color = 0x000;
     } break;
     case 1: {
-        THEME_MEM_HEADER->background_color = 0x000;
-        THEME_MEM_HEADER->dialog_color = 0x000;
-        THEME_MEM_HEADER->foreground_color = 0xFFF;
+        THEME_MEM_HEADER(WS_SRAM_SEGMENT)->background_color = 0x000;
+        THEME_MEM_HEADER(WS_SRAM_SEGMENT)->dialog_color = 0x000;
+        THEME_MEM_HEADER(WS_SRAM_SEGMENT)->foreground_color = 0xFFF;
     } break;
     }
 
@@ -501,6 +502,34 @@ static const setting_t __far setting_theme_reset_colors = {
     setting_theme_reset_colors_action
 };
 
+static void settings_theme_selection_translucency_on_change(const setting_t __far *set) {
+	ui_layout_bars_clear_palettes();
+	ui_unload_wallpaper();
+    ui_init_palettes();
+}
+
+static void settings_selection_transparency_name(uint16_t value, char *buf, int buf_len) {
+    uint16_t value_pct = ((16 - value) * 100) >> 4;
+    snprintf(buf, buf_len, s_percent_tpl, value_pct);
+}
+
+static const setting_t __far setting_theme_selection_translucency = {
+    NULL,
+    LK_SETTINGS_THEME_SELECTION_TRANSPARENCY,
+    LK_SETTINGS_THEME_SELECTION_TRANSPARENCY_HELP,
+    SETTING_TYPE_CHOICE_BYTE,
+    SETTING_FLAG_CHOICE_LIST,
+    settings_theme_selection_translucency_on_change,
+    .choice = {
+    	&(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->selection_translucency),
+        0, 16,
+        0, 0xFF,
+        NULL,
+        settings_selection_transparency_name
+    }
+};
+
+
 static const setting_t __far setting_theme_background_color = {
     NULL,
     LK_SETTINGS_THEME_BACKGROUND_COLOR,
@@ -508,7 +537,7 @@ static const setting_t __far setting_theme_background_color = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->background_color) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->background_color) }
 };
 
 static const setting_t __far setting_theme_foreground_color = {
@@ -518,7 +547,7 @@ static const setting_t __far setting_theme_foreground_color = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->foreground_color) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->foreground_color) }
 };
 
 static const setting_t __far setting_theme_dialog_color = {
@@ -528,7 +557,7 @@ static const setting_t __far setting_theme_dialog_color = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->dialog_color) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->dialog_color) }
 };
 
 /* static const setting_t __far setting_theme_accent_color = {
@@ -538,7 +567,7 @@ static const setting_t __far setting_theme_dialog_color = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->accent_color) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->accent_color) }
     }; */
 
 static const setting_t __far setting_txtview_font_size = {
@@ -606,7 +635,7 @@ static const setting_t __far setting_theme_tbar_style = {
     SETTING_FLAG_CHOICE_LIST,
     settings_theme_bar_on_change,
     .choice = {
-        &(THEME_MEM_HEADER->tbar.background_col_a_high),
+        &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->tbar.background_col_a_high),
         0, 3,
         4, 0xF,
         NULL,
@@ -621,7 +650,7 @@ static const setting_t __far setting_theme_tbar_background_color_a = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->tbar.background_col_a) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->tbar.background_col_a) }
 };
 
 static const setting_t __far setting_theme_tbar_background_color_b = {
@@ -631,7 +660,7 @@ static const setting_t __far setting_theme_tbar_background_color_b = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->tbar.background_col_b) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->tbar.background_col_b) }
 };
 
 static const setting_t __far setting_theme_tbar_foreground_color = {
@@ -641,11 +670,11 @@ static const setting_t __far setting_theme_tbar_foreground_color = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->tbar.foreground_color) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->tbar.foreground_color) }
 };
 
 static void setting_theme_tbar_reset_colors_action(const setting_t __far *set) {
-    theme_reset_bar(&THEME_MEM_HEADER->tbar);
+    theme_reset_bar(&THEME_MEM_HEADER(WS_SRAM_SEGMENT)->tbar);
     ui_init_palettes();
 }
 
@@ -690,7 +719,7 @@ static const setting_t __far setting_theme_bbar_style = {
     SETTING_FLAG_CHOICE_LIST,
     settings_theme_bar_on_change,
     .choice = {
-        &(THEME_MEM_HEADER->bbar.background_col_a_high),
+        &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->bbar.background_col_a_high),
         0, 3,
         4, 0xF,
         NULL,
@@ -705,7 +734,7 @@ static const setting_t __far setting_theme_bbar_background_color_a = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->bbar.background_col_a) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->bbar.background_col_a) }
 };
 
 static const setting_t __far setting_theme_bbar_background_color_b = {
@@ -715,7 +744,7 @@ static const setting_t __far setting_theme_bbar_background_color_b = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->bbar.background_col_b) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->bbar.background_col_b) }
 };
 
 static const setting_t __far setting_theme_bbar_foreground_color = {
@@ -725,11 +754,11 @@ static const setting_t __far setting_theme_bbar_foreground_color = {
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
-    .color = { &(THEME_MEM_HEADER->bbar.foreground_color) }
+    .color = { &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->bbar.foreground_color) }
 };
 
 static void setting_theme_bbar_reset_colors_action(const setting_t __far *set) {
-    theme_reset_bar(&THEME_MEM_HEADER->bbar);
+    theme_reset_bar(&THEME_MEM_HEADER(WS_SRAM_SEGMENT)->bbar);
     ui_init_palettes();
 }
 
@@ -774,7 +803,7 @@ static const setting_t __far setting_theme_mono_dark_mode = {
     0,
     settings_theme_color_on_change,
     .flag = {
-        (uint8_t __far*) &(THEME_MEM_HEADER->features),
+        (uint8_t __far*) &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->features),
         3,
         LK_SETTINGS_THEME_LIGHT, LK_SETTINGS_THEME_DARK
     }
@@ -804,12 +833,13 @@ static const setting_category_t __far settings_theme_color = {
     LK_SETTINGS_THEME_COLOR,
     NO_HELP,
     &settings_theme,
-    4,
+    5,
     {
         &setting_theme_disable_wallpaper,
         &setting_theme_background_color,
         &setting_theme_dialog_color,
-        &setting_theme_foreground_color
+        &setting_theme_foreground_color,
+        &setting_theme_selection_translucency
     }
 };
 

@@ -35,6 +35,7 @@
 #define UI_PAL_TBAR 2
 #define UI_PAL_BBAR 3
 #define UI_PAL_WALLPAPER 4
+#define UI_PAL_WALLPAPER_SELECTED 5
 
 extern bitmap_t ui_bitmap;
 

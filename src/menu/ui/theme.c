@@ -33,15 +33,15 @@ uint8_t theme_get_bank(void) {
 }
 
 bool theme_has_feature(uint16_t feature) {
-    ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
-        theme_header_t __far* header = THEME_MEM_HEADER;
+    ws_bank_with_rom0(theme_bank, {
+        theme_header_t __far* header = THEME_MEM_HEADER(WS_ROM0_SEGMENT);
         return (header->features & feature) == feature;
     });
 }
 
 static void theme_set_feature(uint16_t mask, bool enabled) {
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
-        theme_header_t __far* header = THEME_MEM_HEADER;
+        theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
         if (enabled) {
             header->features |= mask;
         } else {
@@ -101,7 +101,7 @@ int theme_add_wallpaper(uint16_t feature, const char __far *path) {
 
         uint16_t height = bmp->height;
         ws_bank_with_ram(theme_bank, {
-            theme_header_t __far* header = THEME_MEM_HEADER;
+            theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
             uint8_t __far *dest = MK_FP(0x1000, 512);
 
             if (feature == THEME_FEATURE_WALLPAPER_SHARED) {
@@ -141,7 +141,7 @@ int theme_add_wallpaper(uint16_t feature, const char __far *path) {
 
 void theme_remove_wallpaper(uint16_t feature) {
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
-        theme_header_t __far* header = THEME_MEM_HEADER;
+        theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
         if (feature == THEME_FEATURE_WALLPAPER_SHARED) {
             // Remove all wallpaper data
             header->features &= ~(THEME_FEATURE_WALLPAPER_HORIZONTAL | THEME_FEATURE_WALLPAPER_VERTICAL | THEME_FEATURE_WALLPAPER_SHARED);
@@ -179,8 +179,8 @@ void __far *theme_get_pointer(uint16_t feature, uint16_t segment) {
 }
 
 uint16_t theme_calculate_filesize(void) {
-    ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
-        theme_header_t __far* header = THEME_MEM_HEADER;
+    ws_bank_with_rom0(theme_bank, {
+        theme_header_t __far* header = THEME_MEM_HEADER(WS_ROM0_SEGMENT);
         uint16_t size = 512;
         if (header->features & THEME_FEATURE_WALLPAPER_HORIZONTAL) size += 16384;
         if (header->features & THEME_FEATURE_WALLPAPER_VERTICAL) size += 16384;
@@ -196,7 +196,7 @@ void theme_reset_bar(theme_bar_t __far *bar) {
 
 static void theme_upgrade(void) {
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
-        theme_header_t __far* header = THEME_MEM_HEADER;
+        theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
 
         if (header->version < 2) {
             header->dialog_color = header->background_color;
@@ -208,7 +208,7 @@ static void theme_upgrade(void) {
 
 void theme_reset(void) {
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
-        theme_header_t __far* header = THEME_MEM_HEADER;
+        theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
         memset(header, 0, sizeof(theme_header_t));
         header->magic = THEME_MAGIC;
         header->background_color = 0xFFF;
@@ -221,7 +221,7 @@ void theme_reset(void) {
 
 __attribute__((noinline))
 static int _theme_load(void) {
-    theme_header_t __far* header = THEME_MEM_HEADER;
+    theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
     // Clear magic to catch failed reads
     header->magic = 0;
     int result = f_read_unbanked(header, s_path_theme_dat, 65535, NULL);
@@ -236,7 +236,7 @@ int theme_init(void) {
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
         _theme_load();
 
-        theme_header_t __far* header = THEME_MEM_HEADER;
+        theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
         if (header->magic != THEME_MAGIC || header->version > THEME_VERSION) {
             theme_reset();
         }
