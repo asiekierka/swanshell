@@ -190,51 +190,16 @@ void ui_draw_statusbar(const char __far* text) {
 
 void ui_init_palettes(bool reset) {
     bool color = ws_system_is_color_active();
-    if (reset) {
-        if (color) {
-            if (ui_has_wallpaper()) {
-                ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(0) + 3, gfx_icons_palcolor + 6, gfx_icons_palcolor_size - 6);
-            } else {
-                // palette 0 - icon palette
-                WS_DISPLAY_COLOR_MEM(0)[0] = 0xFFF;
-                ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(0) + 2, gfx_icons_palcolor + 4, gfx_icons_palcolor_size - 4);
-                WS_DISPLAY_COLOR_MEM(0)[1] = 0x000;
-            }
 
-            // palette 1 - icon palette (selected)
-            ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(1) + 2, gfx_icons_palcolor + 4, gfx_icons_palcolor_size - 4);
-            WS_DISPLAY_COLOR_MEM(1)[1] = 0xFFF;
-            WS_DISPLAY_COLOR_MEM(1)[2] ^= 0xFFF;
-            WS_DISPLAY_COLOR_MEM(1)[3] ^= 0xFFF;
-
-            // palette 2 - titlebar palette
-            WS_DISPLAY_COLOR_MEM(2)[0] = 0xFFF;
-            WS_DISPLAY_COLOR_MEM(2)[1] = 0x000;
-            for (int i = 0; i < 7; i++) {
-                WS_DISPLAY_COLOR_MEM(2)[i * 2 + 2] = SETTING_THEME_ACCENT_COLOR_DEFAULT;
-                WS_DISPLAY_COLOR_MEM(2)[i * 2 + 3] = 0xFFF;
-            }
-
-            // palette 3 - statusbar palette
-            memcpy(WS_DISPLAY_COLOR_MEM(3), WS_DISPLAY_COLOR_MEM(2), 32);
-        } else {
-            // TODO: Add gamma configuration option.
-            //
-            // STN (color correction):
-            // WS_DISPLAY_SHADE_LUT(0, 5, 8, 11, 12, 13, 14, 15)
-            //
-            // IPS (no color correction):
-            // WS_DISPLAY_SHADE_LUT(0, 2, 4, 6, 9, 11, 13, 15)
-            ws_display_set_shade_lut(WS_DISPLAY_SHADE_LUT(0, 3, 5, 7, 9, 11, 13, 15));
-            // palette 0 - icon palette
-            outportw(WS_SCR_PAL_0_PORT, 0x5270);
-            // palette 1 - icon palette (selected)
-            outportw(WS_SCR_PAL_1_PORT, 0x2507);
-            // palette 2 - titlebar palette
-            outportw(WS_SCR_PAL_2_PORT, 0x0370);
-            // palette 3 - statusbar palette
-            outportw(WS_SCR_PAL_3_PORT, 0x0370);
-        }
+    if (!color) {
+        // TODO: Add gamma configuration option.
+        //
+        // STN (color correction):
+        // WS_DISPLAY_SHADE_LUT(0, 5, 8, 11, 12, 13, 14, 15)
+        //
+        // IPS (no color correction):
+        // WS_DISPLAY_SHADE_LUT(0, 2, 4, 6, 9, 11, 13, 15)
+        ws_display_set_shade_lut(WS_DISPLAY_SHADE_LUT(0, 3, 5, 7, 9, 11, 13, 15));
     }
 
     if (theme_initialized()) {
@@ -263,19 +228,69 @@ void ui_init_palettes(bool reset) {
                 WS_DISPLAY_COLOR_MEM(1)[3] = header->dialog_color;
                 WS_DISPLAY_COLOR_MEM(1)[2] = header->foreground_color;
                 WS_DISPLAY_COLOR_MEM(1)[1] = header->dialog_color;
+
+                ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(0) + 4, gfx_icons_palcolor + 8, gfx_icons_palcolor_size - 8);
+                ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(1) + 4, gfx_icons_palcolor + 8, gfx_icons_palcolor_size - 8);
+
+                if (color_rgb4_to_greyscale(header->background_color) < 2) {
+                    // brighten dark colors in non-selected palette
+                    for (int i = 4; i < 16; i++) {
+                        WS_DISPLAY_COLOR_MEM(0)[i] = color_rgb4_mix(WS_DISPLAY_COLOR_MEM(0)[i], 0xFFF, 64);
+                    }
+                    ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(1) + 4, WS_DISPLAY_COLOR_MEM(0) + 4, 24);
+                }
             } else {
                 bool dark = theme_has_feature(THEME_FEATURE_MONO_DARK_MODE);
                 if (dark) {
-                    outportb(WS_SCR_PAL_0_PORT, 0x07);
-                    outportb(WS_SCR_PAL_1_PORT, 0x70);
+                    outportw(WS_SCR_PAL_0_PORT, 0x5207);
+                    outportw(WS_SCR_PAL_1_PORT, 0x2570);
                 } else {
-                    outportb(WS_SCR_PAL_0_PORT, 0x70);
-                    outportb(WS_SCR_PAL_1_PORT, 0x07);
+                    outportw(WS_SCR_PAL_0_PORT, 0x5270);
+                    outportw(WS_SCR_PAL_1_PORT, 0x2507);
                 }
+                outportb(WS_SCR_PAL_2_PORT, 0x70);
+                outportb(WS_SCR_PAL_3_PORT, 0x70);
                 outportb(WS_SCR_PAL_2_PORT + 1, ui_rgb_to_shade(header->tbar.background_col_a) | (ui_rgb_to_shade(header->tbar.foreground_color) << 4));
                 outportb(WS_SCR_PAL_3_PORT + 1, ui_rgb_to_shade(header->bbar.background_col_a) | (ui_rgb_to_shade(header->bbar.foreground_color) << 4));
             }
         });
+    } else {
+        if (color) {
+            ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(0) + 4, gfx_icons_palcolor + 8, gfx_icons_palcolor_size - 8);
+            // palette 0 - icon palette
+            WS_DISPLAY_COLOR_MEM(0)[0] = 0xFFF;
+            WS_DISPLAY_COLOR_MEM(0)[1] = 0x000;
+            WS_DISPLAY_COLOR_MEM(0)[2] = 0xFFF;
+            WS_DISPLAY_COLOR_MEM(0)[3] = 0x000;
+
+            // palette 1 - icon palette (selected)
+            ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(1) + 1, WS_DISPLAY_COLOR_MEM(0) + 1, 30);
+            WS_DISPLAY_COLOR_MEM(1)[1] ^= 0xFFF;
+            WS_DISPLAY_COLOR_MEM(1)[2] ^= 0xFFF;
+            WS_DISPLAY_COLOR_MEM(1)[3] ^= 0xFFF;
+            WS_DISPLAY_COLOR_MEM(1)[4] ^= 0xFFF;
+            WS_DISPLAY_COLOR_MEM(1)[5] ^= 0xFFF;
+
+            // palette 2 - titlebar palette
+            WS_DISPLAY_COLOR_MEM(2)[0] = 0xFFF;
+            WS_DISPLAY_COLOR_MEM(2)[1] = 0x000;
+            for (int i = 0; i < 7; i++) {
+                WS_DISPLAY_COLOR_MEM(2)[i * 2 + 2] = SETTING_THEME_ACCENT_COLOR_DEFAULT;
+                WS_DISPLAY_COLOR_MEM(2)[i * 2 + 3] = 0xFFF;
+            }
+
+            // palette 3 - statusbar palette
+            memcpy(WS_DISPLAY_COLOR_MEM(3), WS_DISPLAY_COLOR_MEM(2), 32);
+        } else {
+            // palette 0 - icon palette
+            outportw(WS_SCR_PAL_0_PORT, 0x5270);
+            // palette 1 - icon palette (selected)
+            outportw(WS_SCR_PAL_1_PORT, 0x2507);
+            // palette 2 - titlebar palette
+            outportw(WS_SCR_PAL_2_PORT, 0x0370);
+            // palette 3 - statusbar palette
+            outportw(WS_SCR_PAL_3_PORT, 0x0370);
+        }
     }
 }
 
