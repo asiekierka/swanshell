@@ -133,7 +133,7 @@ void ui_color_picker(uint16_t __far* rgb) {
     bool mono = !ws_system_is_color_active();
 
     bitmapfont_set_active_font(font8_bitmap);
-    ui_layout_bars();
+    ui_layout_bars_clear();
     ui_draw_statusbar(NULL);
 
     // Draw preview

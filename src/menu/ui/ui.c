@@ -400,13 +400,20 @@ void ui_layout_clear(uint16_t pal) {
     ui_layout_clear_pattern();
 }
 
-void ui_layout_bars_pattern(void) {
+static inline void ui_layout_bars_pattern(void) {
     memcpy(ui_screen_fg, !bitmap_rotation ? ui_layout_bars_v_data : ui_layout_bars_h_data, sizeof(ui_layout_clear_data));
     // INIT_SCREEN_PATTERN(ui_screen_fg, (!bitmap_rotation ? (ix == 0 || ix == 27) : (iy == 0 || iy == 17)) ? WS_SCREEN_ATTR_PALETTE(2) : 0, 0);
 }
 
-void ui_layout_bars(void) {
+void ui_layout_bars_clear_palettes(void) {
+    ui_layout_bars_pattern();
+}
+
+void ui_layout_bars_clear(void) {
     bitmap_rect_clear(&ui_bitmap, 0, 8, screen_width, screen_height - 16);
+}
+
+void ui_layout_bars_init(void) {
     ui_layout_bars_pattern();
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_get_bank(), {
         ui_fill_bar(0, theme_initialized() ? (THEME_MEM_HEADER->tbar.background_col_a >> THEME_BAR_STYLE_SHIFT) : 0);

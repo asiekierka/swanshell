@@ -244,7 +244,7 @@ rescan_directory:
 
     outportb(WS_CART_BANK_FLASH_PORT, WS_CART_BANK_FLASH_DISABLE);
     if (reinit_ui) {
-        ui_layout_bars();
+        ui_layout_bars_clear();
     }
     ui_draw_titlebar(NULL);
     ui_draw_statusbar(lang_keys[LK_UI_STATUS_LOADING]);
@@ -337,6 +337,9 @@ rescan_directory:
                     }
                     reinit_ui = true;
                     reinit_dirs = result != LAUNCH_ROUTER_OK_SRAM_UNCHANGED;
+                    if (result != LAUNCH_ROUTER_OK_SRAM_UNCHANGED) {
+                        ui_layout_bars_init();
+                    }
                     goto rescan_directory;
                 }
             }

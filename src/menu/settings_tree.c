@@ -362,7 +362,7 @@ static void setting_cart_set_rtc_time_action(const setting_t __far *set) {
     bitmap_set_screen_force_horizontal(true);
     int16_t result = ui_rtc_clock();
     bitmap_set_screen_force_horizontal(false);
-    ui_layout_bars();
+    ui_layout_bars_clear();
     ui_dialog_error_check(result, lang_keys[LK_SETTINGS_CART_SET_RTC_TIME], 0);
 }
 
@@ -377,8 +377,6 @@ static const setting_t __far setting_cart_set_rtc_time = {
 
 void setting_factory_reset_action(const setting_t __far *set) {
     ui_popup_dialog_config_t dlg = {0};
-
-    ui_layout_bars_pattern();
 
     dlg.title = lang_keys[LK_SETTINGS_FACTORY_RESET];
     dlg.description = lang_keys[LK_SETTINGS_FACTORY_RESET_WARNING];
@@ -462,7 +460,7 @@ static const setting_t __far setting_system = {
 };
 
 static void settings_theme_bar_on_change(const setting_t __far *set) {
-    ui_layout_bars();
+    ui_layout_bars_init();
     ui_init_palettes();
 }
 
@@ -917,7 +915,7 @@ static const setting_t __far setting_controls = {
 
 static void setting_about_action(const setting_t __far *set) {
     ui_about();
-    ui_layout_bars();
+    ui_layout_bars_clear();
 }
 
 static const setting_t __far setting_about = {
@@ -931,7 +929,7 @@ static const setting_t __far setting_about = {
 
 static void setting_about_cartridge_action(const setting_t __far *set) {
     ui_about_cartridge();
-    ui_layout_bars();
+    ui_layout_bars_clear();
 }
 
 static const setting_t __far setting_about_cartridge = {

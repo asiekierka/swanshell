@@ -145,7 +145,7 @@ static int16_t ui_rtc_clock_inner(void) {
         }
     }
 
-    ui_layout_bars();
+    ui_layout_bars_clear();
 
     if (nile_mcu_native_rtc_transaction_sync(WS_CART_RTC_CTRL_CMD_READ_DATETIME, NULL, 0, current_rtc_data, RTC_DATETIME_SIZE) < RTC_DATETIME_SIZE) {
         return ERR_MCU_COMM_FAILED;

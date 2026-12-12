@@ -145,7 +145,7 @@ int ui_txtview(const char *path) {
     FIL fp;
     char buf[64];
 
-    ui_layout_bars();
+    ui_layout_bars_clear();
 
     int16_t result = f_open(&fp, path, FA_READ);
     if (result != FR_OK) return result;
@@ -190,7 +190,7 @@ int ui_txtview(const char *path) {
 
     while (reader_open) {
         if (reader_redraw) {
-            ui_layout_bars();
+            ui_layout_bars_clear();
             reader_redraw = false;
             file_last_end_pos = 0;
         }

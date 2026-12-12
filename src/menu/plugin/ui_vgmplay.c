@@ -107,7 +107,7 @@ int ui_vgmplay(const char *path) {
 
     uint8_t vtotal_initial = inportb(WS_LCD_VTOTAL_PORT);
 
-    ui_layout_bars();
+    ui_layout_bars_clear();
 
     uint8_t result = f_open(&fp, path, FA_READ);
     if (result != FR_OK) {

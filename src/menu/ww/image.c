@@ -163,7 +163,7 @@ reload_menu:
         uint16_t keys_pressed = ui_selector(&config);
 
         if (keys_pressed == UI_SELECTOR_RELOAD_REQUESTED) {
-            ui_layout_bars();
+            ui_layout_bars_clear();
             ui_draw_statusbar(NULL);
             goto reload_menu;
         }
@@ -366,7 +366,7 @@ int16_t ww_ui_create_image(void) {
     osk.buffer = image_path;
     osk.buflen = sizeof(image_path);
 
-    ui_layout_bars();
+    ui_layout_bars_clear();
     ui_draw_titlebar(lang_keys[LK_INPUT_TARGET_FILENAME]);
     ui_draw_statusbar(NULL);
     ui_osk(&osk);
@@ -379,7 +379,7 @@ int16_t ww_ui_create_image(void) {
         return result;
     }
 
-    ui_layout_bars();
+    ui_layout_bars_clear();
     ui_draw_titlebar(lang_keys[LK_SUBMENU_OPTION_WITCH_CREATE_IMAGE]);
     ui_draw_statusbar(NULL);
     // Allocate file

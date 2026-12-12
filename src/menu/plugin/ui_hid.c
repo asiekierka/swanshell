@@ -32,7 +32,7 @@
 int ui_hidctrl(void) {
     bitmap_set_screen_force_horizontal(true);
 
-    ui_layout_bars();
+	ui_layout_bars_clear();
     ui_draw_titlebar(lang_keys[LK_SUBMENU_OPTION_CONTROLLER_MODE]);
     ui_draw_statusbar(NULL);
 

@@ -91,7 +91,7 @@ int ui_wavplay(const char *path) {
     wave_fmt_t fmt;
     unsigned int br;
 
-    ui_layout_bars();
+    ui_layout_bars_clear();
 
     uint8_t result = f_open(&fp, path, FA_OPEN_EXISTING | FA_READ);
     if (result != FR_OK) {

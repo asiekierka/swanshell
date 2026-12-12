@@ -42,7 +42,7 @@ static const char __far s_name_version[] = "%s " VERSION;
 void ui_about(void) {
     char buf[129];
 
-    ui_layout_bars();
+    ui_layout_bars_clear();
     ui_draw_titlebar(lang_keys[LK_SETTINGS_ABOUT]);
     ui_draw_statusbar(NULL);
 
@@ -180,7 +180,7 @@ static int print_usb_status(char *buf, int text_x, int text_y) {
 void ui_about_cartridge(void) {
     char buf[129];
 
-    ui_layout_bars();
+    ui_layout_bars_clear();
     ui_draw_titlebar(lang_keys[LK_SETTINGS_SYS_INFO_MY_CARTRIDGE]);
     ui_draw_statusbar(NULL);
 

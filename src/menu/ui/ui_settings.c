@@ -130,7 +130,7 @@ uint16_t ui_settings_selector(const setting_t __far *setting, uint16_t prev_valu
     config.config.count = setting->choice.max + 1 - setting->choice.min;
 
 reload_menu:
-    ui_layout_bars();
+    ui_layout_bars_clear();
     ui_draw_titlebar(lang_keys[setting->name]);
     ui_show();
 
@@ -176,7 +176,7 @@ reload_menu:
     config.config.count = config.category->entry_count;
 
     if (reinit_ui) {
-        ui_layout_bars();
+        ui_layout_bars_clear();
     }
     ui_draw_titlebar(lang_keys[config.category->name]);
     ui_show();
@@ -194,7 +194,7 @@ reload_menu:
 
         if (keys_pressed & WS_KEY_Y1) {
             if (s->help) {
-                ui_layout_bars();
+                ui_layout_bars_clear();
                 ui_selector_clear_selection(&config.config);
 
                 ui_draw_titlebar(lang_keys[s->name]);
@@ -214,6 +214,8 @@ reload_menu:
             bool reload_required = false;
 
             if (s->type == SETTING_TYPE_CATEGORY) {
+                ui_selector_clear_selection(&config.config);
+
                 config.category = s->category.value;
                 offset_category_stack[offset_category_stack_pos++] = config.config.offset;
                 config.config.offset = 0;
@@ -224,8 +226,9 @@ reload_menu:
                 if (s->type == SETTING_TYPE_FLAG) {
                     *s->flag.value ^= (1 << s->flag.bit);
 
-                    if (s->flag.value == &settings.file_flags && s->flag.bit == SETTING_DEV_FORCE_MONO_SHIFT) {
+                    if (s->name == LK_SETTINGS_DEV_FORCE_MONO) {
                         ui_init();
+                        ui_layout_bars_init();
                         reload_required = true;
                         reinit_ui = true;
                     }
@@ -282,6 +285,8 @@ reload_menu:
                 break;
             }
             if (config.category->parent) {
+                ui_selector_clear_selection(&config.config);
+
                 config.category = config.category->parent;
                 if (offset_category_stack_pos)
                     config.config.offset = offset_category_stack[--offset_category_stack_pos];
