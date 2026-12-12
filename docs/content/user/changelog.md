@@ -3,7 +3,7 @@ title: 'Changelog'
 weight: 100
 ---
 
-## swanshell DEV (?)
+## swanshell 1.3.0 (12th December 2026)
 
 - Added: Theming support.
   - The "Theme" menu in Settings has been expanded to allow configuring the
