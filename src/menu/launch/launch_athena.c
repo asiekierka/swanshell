@@ -21,6 +21,7 @@
 #include <ws.h>
 #include <nile.h>
 #include <nilefs.h>
+#include <ws/memory.h>
 #include "cart/mcu.h"
 #include "errors.h"
 #include "lang.h"
@@ -185,82 +186,97 @@ int16_t launch_athena_restore_ram0(char *pathbuf) {
     unsigned int bw;
     uint8_t local_buffer[64];
 
-    outportw(WS_CART_EXTBANK_RAM_PORT, 3);
+    ws_bank_with_flash_ram(WS_CART_BANK_FLASH_DISABLE, 3, {
+        // If OS version is not set, assume ram0 was not initialized
+        if ((ATHENA_OS_VERSION & 0xF000) != 0x1000) return ERR_SAVE_CORRUPT;
 
-    // If OS version is not set, assume ram0 was not initialized
-    if ((ATHENA_OS_VERSION & 0xF000) != 0x1000) return ERR_SAVE_CORRUPT;
+        bool has_files = false;
+        for (int i = 0; i < RAM0_MAX_FILES; i++) {
+            ww_fent_t __far* file = ATHENA_RAM0_FILES + i;
+            if (file->name[0] == 0 || file->count == -1) continue;
 
-    // Set location for appending filenames
-    char *pathbuf_append = pathbuf + strlen(pathbuf) - 1;
-    if (*pathbuf_append == '\n') {
-        pathbuf_append--;
-    }
-    if (*pathbuf_append != '/') {
-        *(++pathbuf_append) = '/';
-    }
-    pathbuf_append++;
-
-    bitmapfont_set_active_font(font8_bitmap);
-
-    uint8_t *buffer;
-    uint16_t buffer_size;
-
-    if (sector_buffer_is_active()) {
-        buffer = sector_buffer;
-        buffer_size = sizeof(sector_buffer);
-    } else {
-        buffer = local_buffer;
-        buffer_size = sizeof(local_buffer);
-    }
-
-    // TODO: Handle duplicate file names?
-    for (int i = 0; i < RAM0_MAX_FILES; i++) {
-        ww_fent_t __far* file = ATHENA_RAM0_FILES + i;
-        if (file->name[0] == 0 || file->count == -1) continue;
-
-        // TODO: Shift-JIS filename support, file collisions
-        int dc = 0;
-        for (int sc = 0; sc < 16; sc++) {
-            uint8_t c = file->name[sc];
-            if (!c) continue;
-            if (c < 0x20 || c >= 0x7F || c == '*' || c == ':' || c == '<' || c == '>' || c == '|' || c == '"' || c == '?') c = '_';
-            pathbuf_append[dc++] = c;
-        }
-        pathbuf_append[dc] = 0;
-
-        bool has_custom_info = file->info[0] != 0 && (file->info[16] != 0 || memcmp(file->name, file->info, 16));
-        bool needs_ww_header = has_custom_info || file->mode != 6 || file->resource != -1 || file->il != 0;
-
-        result = f_open(&fp, pathbuf, FA_CREATE_ALWAYS | FA_WRITE);
-        if (result != FR_OK) return result;
-
-        if (needs_ww_header) {
-            result = f_write(&fp, ww_file_header, sizeof(ww_file_header), &bw);
-            if (result != FR_OK) { f_close(&fp); return result; }
-
-            result = f_write(&fp, file, sizeof(ww_fent_t), &bw);
-            if (result != FR_OK) { f_close(&fp); return result; }
+            has_files = true;
+            break;
         }
 
-        volatile uint32_t flen = MAX(file->count * 128L, file->len);
-        volatile const void __far *floc = file->loc;
-
-        outportw(WS_CART_EXTBANK_RAM_PORT, 0);
-
-        while (flen) {
-            uint16_t flen_to_write = MIN(buffer_size, flen);
-            memcpy(buffer, floc, flen_to_write);
-            result = f_write(&fp, buffer, flen_to_write, &bw);
-            if (result != FR_OK) { f_close(&fp); return result; }
-            flen -= flen_to_write;
-            floc = MK_FP(FP_SEG(floc) + (flen_to_write >> 4), FP_OFF(floc));
+        if (!has_files) {
+            return FR_OK;
         }
 
-        outportw(WS_CART_EXTBANK_RAM_PORT, 3);
+        // Create ram0 directory if not present
+        result = f_mkdir(pathbuf);
+        if (result != FR_OK && result != FR_EXIST) return result;
 
-        result = f_close(&fp);
-        if (result != FR_OK) return result;
-    }
+        // Set location for appending filenames
+        char *pathbuf_append = pathbuf + strlen(pathbuf) - 1;
+        if (*pathbuf_append == '\n') {
+            pathbuf_append--;
+        }
+        if (*pathbuf_append != '/') {
+            *(++pathbuf_append) = '/';
+        }
+        pathbuf_append++;
+
+        uint8_t *buffer;
+        uint16_t buffer_size;
+
+        if (sector_buffer_is_active()) {
+            buffer = sector_buffer;
+            buffer_size = sizeof(sector_buffer);
+        } else {
+            buffer = local_buffer;
+            buffer_size = sizeof(local_buffer);
+        }
+
+        // TODO: Handle duplicate file names?
+        for (int i = 0; i < RAM0_MAX_FILES; i++) {
+            ww_fent_t __far* file = ATHENA_RAM0_FILES + i;
+            if (file->name[0] == 0 || file->count == -1) continue;
+
+            // TODO: Shift-JIS filename support, file collisions
+            int dc = 0;
+            for (int sc = 0; sc < 16; sc++) {
+                uint8_t c = file->name[sc];
+                if (!c) continue;
+                if (c < 0x20 || c >= 0x7F || c == '*' || c == ':' || c == '<' || c == '>' || c == '|' || c == '"' || c == '?') c = '_';
+                pathbuf_append[dc++] = c;
+            }
+            pathbuf_append[dc] = 0;
+
+            bool has_custom_info = file->info[0] != 0 && (file->info[16] != 0 || memcmp(file->name, file->info, 16));
+            bool needs_ww_header = has_custom_info || file->mode != 6 || file->resource != -1 || file->il != 0;
+
+            result = f_open(&fp, pathbuf, FA_CREATE_ALWAYS | FA_WRITE);
+            if (result != FR_OK) return result;
+
+            if (needs_ww_header) {
+                result = f_write(&fp, ww_file_header, sizeof(ww_file_header), &bw);
+                if (result != FR_OK) { f_close(&fp); return result; }
+
+                result = f_write(&fp, file, sizeof(ww_fent_t), &bw);
+                if (result != FR_OK) { f_close(&fp); return result; }
+            }
+
+            volatile uint32_t flen = MAX(file->count * 128L, file->len);
+            const void __far * volatile floc = file->loc;
+
+            outportw(WS_CART_EXTBANK_RAM_PORT, 0);
+
+            while (flen) {
+                uint16_t flen_to_write = MIN(buffer_size, flen);
+                memcpy(buffer, floc, flen_to_write);
+                result = f_write(&fp, buffer, flen_to_write, &bw);
+                if (result != FR_OK) { f_close(&fp); return result; }
+                flen -= flen_to_write;
+                floc = MK_FP(FP_SEG(floc) + (flen_to_write >> 4), FP_OFF(floc));
+            }
+
+            outportw(WS_CART_EXTBANK_RAM_PORT, 3);
+
+            result = f_close(&fp);
+            if (result != FR_OK) return result;
+        }
+    });
 
     return FR_OK;
 }
@@ -467,6 +483,27 @@ static const char __far * const __far path_ram0[] = {
 #define PATH_RAM0_COUNT (sizeof(path_ram0) / sizeof(void __far*))
 
 __attribute__((noinline))
+static int16_t launch_athena_create_save_ini(uint32_t id, char *ram0_path) {
+    FIL fp;
+    int16_t result;
+
+    result = f_open_far(&fp, s_path_save_ini, FA_CREATE_ALWAYS | FA_WRITE);
+    if (result != FR_OK) return result;
+
+    result = f_puts(s_save_ini_start, &fp) < 0 ? FR_INT_ERR : FR_OK;
+    if (result != FR_OK) { f_close(&fp); return result; }
+
+    // ID has to be parsed before other entries
+    result = f_printf(&fp, s_save_ini_id_entry, id) < 0 ? FR_INT_ERR : FR_OK;
+    if (result != FR_OK) { f_close(&fp); return result; }
+
+    result = f_printf(&fp, s_save_ini_freya_ram0_entry, (char __far*) ram0_path) < 0 ? FR_INT_ERR : FR_OK;
+    if (result != FR_OK) { f_close(&fp); return result; }
+
+    return f_close(&fp);
+}
+
+__attribute__((noinline))
 static int16_t launch_athena_boot_curdir_as_rom_wip_inner(const char __far *name, uint32_t *id) {
     FILINFO fi;
     DIR dp;
@@ -566,41 +603,24 @@ static int16_t launch_athena_boot_curdir_as_rom_wip_inner(const char __far *name
     }
 
     // Initialize save path
-    if (!save_directory_found) {
-        strcpy(buffer, path_ram0_0);
-        result = f_mkdir(buffer);
-        if (result != FR_OK) return result;
-        result = f_chdir(buffer);
-        if (result != FR_OK) return result;
-    }
-
-    return FR_OK;
-}
-
-__attribute__((noinline))
-static int16_t launch_athena_create_save_ini(uint32_t id) {
-    char buf[FF_LFN_BUF+33];
-    FIL fp;
-    int16_t result;
-
-    strcpy(buf, s_path_save_ini);
-    result = f_open(&fp, buf, FA_CREATE_ALWAYS | FA_WRITE);
+    result = f_getcwd(buffer, sizeof(buffer));
     if (result != FR_OK) return result;
 
-    result = f_puts(s_save_ini_start, &fp) < 0 ? FR_INT_ERR : FR_OK;
-    if (result != FR_OK) { f_close(&fp); return result; }
+    // If found, cwd will be in ram0 from the above loop
+    // If not found, append /ram0 to the save directory
+    if (!save_directory_found) {
+        int len = strlen(buffer);
+        if (buffer[len - 1] != '/') {
+            buffer[len++] = '/';
+        }
+        strcpy(buffer + len, path_ram0_0);
+    }
 
-    // ID has to be parsed before other entries
-    result = f_printf(&fp, s_save_ini_id_entry, id) < 0 ? FR_INT_ERR : FR_OK;
-    if (result != FR_OK) { f_close(&fp); return result; }
+    // Write SAVE.INI
+    result = launch_athena_create_save_ini(*id, buffer);
+    if (result != FR_OK) return result;
 
-    result = f_getcwd(buf, sizeof(buf));
-    if (result != FR_OK) { f_close(&fp); return result; }
-
-    result = f_printf(&fp, s_save_ini_freya_ram0_entry, (char __far*) buf) < 0 ? FR_INT_ERR : FR_OK;
-    if (result != FR_OK) { f_close(&fp); return result; }
-
-    return f_close(&fp);
+    return FR_OK;
 }
 
 int16_t launch_athena_boot_curdir_as_rom_wip(const char __far *name) {
@@ -612,10 +632,6 @@ int16_t launch_athena_boot_curdir_as_rom_wip(const char __far *name) {
     uint32_t id;
     int16_t result = launch_athena_boot_curdir_as_rom_wip_inner(name, &id);
    	outportb(WS_LCD_ICON_PORT, 0);
-    if (result != FR_OK) return result;
-
-    // Write SAVE.INI
-    result = launch_athena_create_save_ini(id);
     if (result != FR_OK) return result;
 
     // Write save ID to MCU

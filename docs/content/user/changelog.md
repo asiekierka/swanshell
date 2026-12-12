@@ -13,6 +13,8 @@ weight: 100
   - The result is stored as a separate file, `/NILESWAN/THEME.DAT`.
 - Added: Advanced option: "Force monochrome UI"
 - Added: Italian translation. (mariovirgili)
+- Changed: Launching a .fx file now only creates the `ram0` directory if any
+  save files have actually been created.
 - Changed: Improved compatibility with .fx programs on monochrome consoles.
 - Changed: Updated translations: German (Generic), Japanese (bigmoonur).
 - Changed: Updated Uxn core implementation.
