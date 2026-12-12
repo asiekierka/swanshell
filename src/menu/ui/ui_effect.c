@@ -41,7 +41,8 @@ void ui_effect_select_tiles(uint16_t x, uint16_t y, uint16_t width, uint16_t hei
         if (ui_has_wallpaper() && !selected) {
             ws_screen_put_tiles_ex(ui_screen_bg, ui_layout_wallpaper_data, x, y, 32, x, y, width, height);
         } else {
-            ws_screen_fill_tiles(ui_screen_bg, 0x1FF | pal, x, y, width, height);
+            uint16_t pal_tiles = selected ? WS_SCREEN_ATTR_PALETTE(1) : WS_SCREEN_ATTR_PALETTE(4);
+            ws_screen_fill_tiles(ui_screen_bg, 0x1FF | pal_tiles, x, y, width, height);
         }
     }
     ws_screen_modify_tiles(ui_screen_fg, ~WS_SCREEN_ATTR_PALETTE_MASK, pal, x, y, width, height);

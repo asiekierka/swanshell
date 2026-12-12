@@ -191,7 +191,9 @@ void ui_draw_statusbar(const char __far* text) {
 void ui_init_palettes(bool reset) {
     bool color = ws_system_is_color_active();
 
-    if (!color) {
+    if (color) {
+        outportb(WS_DISPLAY_BACK_PORT, UI_PAL_WALLPAPER << 4);
+    } else {
         // TODO: Add gamma configuration option.
         //
         // STN (color correction):
@@ -200,6 +202,7 @@ void ui_init_palettes(bool reset) {
         // IPS (no color correction):
         // WS_DISPLAY_SHADE_LUT(0, 2, 4, 6, 9, 11, 13, 15)
         ws_display_set_shade_lut(WS_DISPLAY_SHADE_LUT(0, 3, 5, 7, 9, 11, 13, 15));
+        outportb(WS_DISPLAY_BACK_PORT, 0);
     }
 
     if (theme_initialized()) {
@@ -220,7 +223,6 @@ void ui_init_palettes(bool reset) {
                     WS_DISPLAY_COLOR_MEM(UI_PAL_BBAR)[i * 2 + 3] = header->bbar.foreground_color;
                 }
 
-                outportb(WS_DISPLAY_BACK_PORT, ui_has_wallpaper() ? (UI_PAL_WALLPAPER << 4) : 0);
                 WS_DISPLAY_COLOR_MEM(0)[0] = header->background_color;
                 WS_DISPLAY_COLOR_MEM(0)[1] = header->foreground_color;
                 WS_DISPLAY_COLOR_MEM(0)[2] = header->dialog_color;
@@ -228,6 +230,10 @@ void ui_init_palettes(bool reset) {
                 WS_DISPLAY_COLOR_MEM(1)[3] = header->dialog_color;
                 WS_DISPLAY_COLOR_MEM(1)[2] = header->foreground_color;
                 WS_DISPLAY_COLOR_MEM(1)[1] = header->dialog_color;
+                if (!ui_has_wallpaper()) {
+                    WS_DISPLAY_COLOR_MEM(4)[0] = header->background_color;
+                    WS_DISPLAY_COLOR_MEM(4)[2] = header->background_color;
+                }
 
                 ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(0) + 4, gfx_icons_palcolor + 8, gfx_icons_palcolor_size - 8);
                 ws_gdma_copyp(WS_DISPLAY_COLOR_MEM(1) + 4, gfx_icons_palcolor + 8, gfx_icons_palcolor_size - 8);
@@ -281,6 +287,9 @@ void ui_init_palettes(bool reset) {
 
             // palette 3 - statusbar palette
             memcpy(WS_DISPLAY_COLOR_MEM(3), WS_DISPLAY_COLOR_MEM(2), 32);
+
+            WS_DISPLAY_COLOR_MEM(4)[0] = 0xFFF;
+            WS_DISPLAY_COLOR_MEM(4)[2] = 0xFFF;
         } else {
             // palette 0 - icon palette
             outportw(WS_SCR_PAL_0_PORT, 0x5270);
@@ -337,7 +346,7 @@ static inline void ui_show_inner(void) {
 void ui_unload_wallpaper(void) {
     wallpaper_status = 0;
     if (ws_system_get_mode() == WS_MODE_COLOR_4BPP) {
-        ws_screen_fill_tiles(ui_screen_bg, 0x1FF, 0, 0, 28, 18);
+        ws_screen_fill_tiles(ui_screen_bg, 0x1FF | WS_SCREEN_ATTR_PALETTE(4), 0, 0, 28, 18);
     }
     ui_show_inner();
 }
@@ -362,14 +371,17 @@ static inline bool ui_load_wallpaper(uint16_t feature) {
 
 void ui_show(void) {
     if (ws_system_get_mode() == WS_MODE_COLOR_4BPP) {
-        if (!wallpaper_status && theme_initialized()) {
+        bool theme_present = theme_initialized();
+        bool draw_tiles = wallpaper_status == 0;
+        if (!wallpaper_status && theme_present) {
             wallpaper_status = 2;
             if (ui_load_wallpaper(bitmap_rotation ? THEME_FEATURE_WALLPAPER_HORIZONTAL : THEME_FEATURE_WALLPAPER_VERTICAL)) {
                 wallpaper_status = 1;
+                draw_tiles = false;
             }
         }
-        if (wallpaper_status != 1) {
-            ws_screen_fill_tiles(ui_screen_bg, 0x1FF, 0, 0, 28, 18);
+        if (draw_tiles) {
+            ws_screen_fill_tiles(ui_screen_bg, 0x1FF | WS_SCREEN_ATTR_PALETTE(4), 0, 0, 28, 18);
         }
     }
     ui_show_inner();
