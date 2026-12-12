@@ -38,11 +38,7 @@
 
 extern bitmap_t ui_bitmap;
 
-/**
- * Initialize UI palettes.
- * @param reset If true, reloads all palette colors; if false, only applies theme configuration.
- */
-void ui_init_palettes(bool reset);
+void ui_init_palettes(void);
 void ui_init(void);
 /**
  * Hide the interface (turns off the screen).

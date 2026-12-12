@@ -463,11 +463,11 @@ static const setting_t __far setting_system = {
 
 static void settings_theme_bar_on_change(const setting_t __far *set) {
     ui_layout_bars();
-    ui_init_palettes(false);
+    ui_init_palettes();
 }
 
 static void settings_theme_color_on_change(const setting_t __far *set) {
-    ui_init_palettes(false);
+    ui_init_palettes();
 }
 
 static void setting_theme_reset_colors_action(const setting_t __far *set) {
@@ -491,7 +491,7 @@ static void setting_theme_reset_colors_action(const setting_t __far *set) {
     } break;
     }
 
-    ui_init_palettes(false);
+    ui_init_palettes();
 }
 
 static const setting_t __far setting_theme_reset_colors = {
@@ -648,7 +648,7 @@ static const setting_t __far setting_theme_tbar_foreground_color = {
 
 static void setting_theme_tbar_reset_colors_action(const setting_t __far *set) {
     theme_reset_bar(&THEME_MEM_HEADER->tbar);
-    ui_init_palettes(false);
+    ui_init_palettes();
 }
 
 static const setting_t __far setting_theme_tbar_reset_colors = {
@@ -732,7 +732,7 @@ static const setting_t __far setting_theme_bbar_foreground_color = {
 
 static void setting_theme_bbar_reset_colors_action(const setting_t __far *set) {
     theme_reset_bar(&THEME_MEM_HEADER->bbar);
-    ui_init_palettes(false);
+    ui_init_palettes();
 }
 
 static const setting_t __far setting_theme_bbar_reset_colors = {

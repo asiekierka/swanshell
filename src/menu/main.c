@@ -178,6 +178,7 @@ void main(void) {
 	}
 
 	theme_init();
+	ui_init_palettes();
 
 	ui_dialog_error_check(launch_backup_save_data(), lang_keys[LK_ERROR_TITLE_SAVE_STORE], 0);
 

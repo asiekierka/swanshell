@@ -69,7 +69,6 @@ uint16_t ui_selector(ui_selector_config_t *config) {
     UI_SELECTOR_ROW_CONFIG();
 
     if (config->count == 0) {
-        ui_layout_bars();
         ui_selector_set_active_font(config);
         ui_draw_statusbar_lr(lang_keys[LK_UI_FILE_SELECTOR_EMPTY], config->info_str);
 

@@ -188,7 +188,7 @@ void ui_draw_statusbar(const char __far* text) {
         } \
     }
 
-void ui_init_palettes(bool reset) {
+void ui_init_palettes() {
     bool color = ws_system_is_color_active();
 
     if (color) {
@@ -274,8 +274,6 @@ void ui_init_palettes(bool reset) {
             WS_DISPLAY_COLOR_MEM(1)[1] ^= 0xFFF;
             WS_DISPLAY_COLOR_MEM(1)[2] ^= 0xFFF;
             WS_DISPLAY_COLOR_MEM(1)[3] ^= 0xFFF;
-            WS_DISPLAY_COLOR_MEM(1)[4] ^= 0xFFF;
-            WS_DISPLAY_COLOR_MEM(1)[5] ^= 0xFFF;
 
             // palette 2 - titlebar palette
             WS_DISPLAY_COLOR_MEM(2)[0] = 0xFFF;
@@ -322,7 +320,7 @@ void ui_init(void) {
         }
         ui_bitmap = BITMAP(WS_TILE_MEM(0), WS_DISPLAY_WIDTH_TILES, WS_DISPLAY_HEIGHT_TILES, 2);
     }
-    ui_init_palettes(true);
+    ui_init_palettes();
 
     outportb(WS_SCR_BASE_PORT, WS_SCR_BASE_ADDR1(0x3800) | WS_SCR_BASE_ADDR2(ui_screen_fg));
     outportw(WS_SCR2_SCRL_X_PORT, ((14*8) << 8) + (4*8));
@@ -338,7 +336,6 @@ bool ui_has_wallpaper(void) {
 
 __attribute__((always_inline))
 static inline void ui_show_inner(void) {
-    ui_init_palettes(true);
     uint8_t ctrl = inportb(WS_DISPLAY_CTRL_PORT) & ~0x3;
     outportb(WS_DISPLAY_CTRL_PORT, ctrl | WS_DISPLAY_CTRL_SCR2_ENABLE | (ws_system_is_color_active() ? WS_DISPLAY_CTRL_SCR1_ENABLE : 0));
 }
@@ -348,6 +345,7 @@ void ui_unload_wallpaper(void) {
     if (ws_system_get_mode() == WS_MODE_COLOR_4BPP) {
         ws_screen_fill_tiles(ui_screen_bg, 0x1FF | WS_SCREEN_ATTR_PALETTE(4), 0, 0, 28, 18);
     }
+    ui_init_palettes();
     ui_show_inner();
 }
 
