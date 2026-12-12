@@ -477,6 +477,7 @@ static void setting_theme_reset_colors_action(const setting_t __far *set) {
     lst.option[1] = lang_keys[LK_SETTINGS_THEME_DARK];
 
     int result = ui_popup_list(&lst);
+    theme_set_mono_dark_mode(result != 0);
     switch (result) {
     case 0: {
         THEME_MEM_HEADER->background_color = 0xFFF;
