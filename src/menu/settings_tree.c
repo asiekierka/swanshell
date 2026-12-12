@@ -68,7 +68,7 @@ static const setting_t __far setting_file_show_hidden = {
     SETTING_TYPE_FLAG,
     0,
     .flag = {
-        &settings.file_flags,
+        &(ws_ptr_far_static_cast(&settings)->file_flags),
         SETTING_FILE_SHOW_HIDDEN_SHIFT,
         LK_NO, LK_YES
     }
@@ -81,7 +81,7 @@ static const setting_t __far setting_file_show_saves = {
     SETTING_TYPE_FLAG,
     0,
     .flag = {
-        &settings.file_flags,
+        &(ws_ptr_far_static_cast(&settings)->file_flags),
         SETTING_FILE_SHOW_SAVES_SHIFT,
         LK_NO, LK_YES
     }
@@ -94,7 +94,7 @@ static const setting_t __far setting_file_hide_icons = {
     SETTING_TYPE_FLAG,
     0,
     .flag = {
-        &settings.file_flags,
+        &(ws_ptr_far_static_cast(&settings)->file_flags),
         SETTING_FILE_HIDE_ICONS_SHIFT,
         LK_NO, LK_YES
     }
@@ -137,7 +137,7 @@ static const setting_t __far setting_file_initial_path = {
     SETTING_TYPE_FLAG,
     0,
     .flag = {
-        &settings.file_flags,
+        &(ws_ptr_far_static_cast(&settings)->file_flags),
         SETTING_FILE_OPEN_LAST_DIRECTORY_SHIFT,
         LK_SETTINGS_FILE_OPEN_ROOT_DIRECTORY, LK_SETTINGS_FILE_OPEN_LAST_DIRECTORY
     }
@@ -176,7 +176,7 @@ static const setting_t __far setting_scroll_long_names = {
     0,
     NULL,
     .flag = {
-        &settings.file_flags,
+        &(ws_ptr_far_static_cast(&settings)->file_flags),
         SETTING_FILE_SCROLL_LONG_NAMES_SHIFT,
         LK_NO,
         LK_YES
@@ -301,7 +301,7 @@ static const setting_t __far setting_program_fast_sram = {
     SETTING_TYPE_FLAG,
     0,
     .flag = {
-        &settings.prog.flags,
+        &(ws_ptr_far_static_cast(&settings)->prog.flags),
         SETTING_PROG_FLAG_SRAM_OVERCLOCK_SHIFT,
         LK_NO, LK_YES
     }
@@ -314,7 +314,7 @@ static const setting_t __far setting_program_verify_saves = {
     SETTING_TYPE_FLAG,
     0,
     .flag = {
-        &settings.file_flags,
+        &(ws_ptr_far_static_cast(&settings)->file_flags),
         SETTING_FILE_VERIFY_SAVES_SHIFT,
         LK_NO, LK_YES
     }
@@ -327,7 +327,7 @@ static const setting_t __far setting_program_fx_bios = {
     SETTING_TYPE_FLAG,
     0,
     .flag = {
-        &settings.prog.flags,
+        &(ws_ptr_far_static_cast(&settings)->prog.flags),
         SETTING_PROG_FLAG_FX_COMPATIBLE_BIOS_SHIFT,
         LK_ATHENABIOS_SUFFIX_NATIVE, LK_ATHENABIOS_SUFFIX_COMPATIBLE
     }
@@ -400,7 +400,7 @@ static const setting_t __far setting_force_mono = {
     SETTING_TYPE_FLAG,
     0,
     .flag = {
-        &settings.file_flags,
+        &(ws_ptr_far_static_cast(&settings)->file_flags),
         SETTING_DEV_FORCE_MONO_SHIFT,
         LK_NO, LK_YES
     }
@@ -463,11 +463,11 @@ static const setting_t __far setting_system = {
 
 static void settings_theme_bar_on_change(const setting_t __far *set) {
     ui_layout_bars();
-    ui_init_palettes();
+    ui_init_palettes(false);
 }
 
 static void settings_theme_color_on_change(const setting_t __far *set) {
-    ui_init_palettes();
+    ui_init_palettes(false);
 }
 
 static void setting_theme_reset_colors_action(const setting_t __far *set) {
@@ -490,7 +490,7 @@ static void setting_theme_reset_colors_action(const setting_t __far *set) {
     } break;
     }
 
-    ui_init_palettes();
+    ui_init_palettes(false);
 }
 
 static const setting_t __far setting_theme_reset_colors = {
@@ -550,7 +550,7 @@ static const setting_t __far setting_txtview_font_size = {
     0,
     NULL,
     .flag = {
-        &settings.file_flags,
+        &(ws_ptr_far_static_cast(&settings)->file_flags),
         SETTING_FILE_TEXT_READER_SMALL_SHIFT,
         LK_SETTINGS_FONT_SIZE_LARGE,
         LK_SETTINGS_FONT_SIZE_SMALL
@@ -647,7 +647,7 @@ static const setting_t __far setting_theme_tbar_foreground_color = {
 
 static void setting_theme_tbar_reset_colors_action(const setting_t __far *set) {
     theme_reset_bar(&THEME_MEM_HEADER->tbar);
-    ui_init_palettes();
+    ui_init_palettes(false);
 }
 
 static const setting_t __far setting_theme_tbar_reset_colors = {
@@ -731,7 +731,7 @@ static const setting_t __far setting_theme_bbar_foreground_color = {
 
 static void setting_theme_bbar_reset_colors_action(const setting_t __far *set) {
     theme_reset_bar(&THEME_MEM_HEADER->bbar);
-    ui_init_palettes();
+    ui_init_palettes(false);
 }
 
 static const setting_t __far setting_theme_bbar_reset_colors = {
@@ -767,17 +767,72 @@ static const setting_t __far setting_theme_bbar = {
     .category = { &settings_theme_bbar }
 };
 
+static const setting_t __far setting_theme_mono_dark_mode = {
+    NULL,
+    LK_SETTINGS_THEME_DARK_MODE,
+    LK_SETTINGS_THEME_DARK_MODE_HELP,
+    SETTING_TYPE_FLAG,
+    0,
+    settings_theme_color_on_change,
+    .flag = {
+        (uint8_t __far*) &(THEME_MEM_HEADER->features),
+        3,
+        LK_SETTINGS_THEME_LIGHT, LK_SETTINGS_THEME_DARK
+    }
+};
+
+static const setting_category_t __far settings_theme_mono = {
+    LK_SETTINGS_THEME_MONO,
+    NO_HELP,
+    &settings_theme,
+    1,
+    {
+        &setting_theme_mono_dark_mode
+    }
+};
+
+static const setting_t __far setting_theme_mono = {
+    NULL,
+    LK_SETTINGS_THEME_MONO,
+    NO_HELP,
+    SETTING_TYPE_CATEGORY,
+    0,
+    NULL,
+    .category = { &settings_theme_mono }
+};
+
+static const setting_category_t __far settings_theme_color = {
+    LK_SETTINGS_THEME_COLOR,
+    NO_HELP,
+    &settings_theme,
+    4,
+    {
+        &setting_theme_disable_wallpaper,
+        &setting_theme_background_color,
+        &setting_theme_dialog_color,
+        &setting_theme_foreground_color
+    }
+};
+
+static const setting_t __far setting_theme_color = {
+    NULL,
+    LK_SETTINGS_THEME_COLOR,
+    NO_HELP,
+    SETTING_TYPE_CATEGORY,
+    0,
+    NULL,
+    .category = { &settings_theme_color }
+};
+
 static const setting_category_t __far settings_theme = {
     LK_SETTINGS_THEME_KEY,
     NO_HELP,
     &settings_interface,
-    7,
+    5,
     {
-        &setting_theme_disable_wallpaper,
         &setting_theme_reset_colors,
-        &setting_theme_background_color,
-        &setting_theme_dialog_color,
-        &setting_theme_foreground_color,
+        &setting_theme_mono,
+        &setting_theme_color,
         &setting_theme_tbar,
         &setting_theme_bbar
     }

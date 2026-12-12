@@ -22,6 +22,7 @@
 #include <ws.h>
 #include <nilefs.h>
 #include <ws/keypad.h>
+#include <ws/memory.h>
 #include <ws/system.h>
 #include "bitmap.h"
 #include "lang_gen.h"

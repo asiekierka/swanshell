@@ -26,6 +26,7 @@
 #define THEME_FEATURE_WALLPAPER_HORIZONTAL 0x0001
 #define THEME_FEATURE_WALLPAPER_VERTICAL 0x0002
 #define THEME_FEATURE_WALLPAPER_SHARED 0x0004
+#define THEME_FEATURE_MONO_DARK_MODE 0x0008
 
 #define THEME_MEM_HEADER ((theme_header_t __far*) MK_FP(0x1000, 0x0000))
 
@@ -65,6 +66,11 @@ _Static_assert(sizeof(theme_header_t) == 512, "Invalid theme header size");
  * Check if the theme's current configuration contians the specified feature.
  */
 bool theme_has_feature(uint16_t feature);
+
+/**
+ * Set mono dark mode on/off.
+ */
+void theme_set_mono_dark_mode(bool enabled);
 
 /**
  * Add the specified .bmp file as a wallpaper.

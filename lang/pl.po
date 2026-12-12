@@ -314,7 +314,7 @@ msgid "SETTINGS_THEME_BAR_STYLE_GRADIENT_UD"
 msgstr "Gradient (pionowo)"
 
 msgid "SETTINGS_THEME_DARK_MODE"
-msgstr "Tryb nocny"
+msgstr "Tryb ciemny"
 
 msgid "SETTINGS_THEME_DARK_MODE_HELP"
 msgstr "Użyj ciemnego tła na głównym obszarze interfejsu użytkownika."

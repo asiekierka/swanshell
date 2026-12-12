@@ -39,6 +39,21 @@ bool theme_has_feature(uint16_t feature) {
     });
 }
 
+static void theme_set_feature(uint16_t mask, bool enabled) {
+    ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
+        theme_header_t __far* header = THEME_MEM_HEADER;
+        if (enabled) {
+            header->features |= mask;
+        } else {
+            header->features &= ~mask;
+        }
+    });
+}
+
+void theme_set_mono_dark_mode(bool enabled) {
+    theme_set_feature(THEME_FEATURE_MONO_DARK_MODE, enabled);
+}
+
 int theme_add_wallpaper(uint16_t feature, const char __far *path) {
     uint16_t palette[16] = {0};
     char path_copy[FF_LFN_BUF + 1];

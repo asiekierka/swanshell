@@ -111,7 +111,7 @@ typedef struct setting {
             const struct setting_category __far *value;
         } category;
         struct {
-            uint8_t* value;
+            uint8_t __far* value;
             uint8_t bit;
             uint16_t name_false;
             uint16_t name_true;
