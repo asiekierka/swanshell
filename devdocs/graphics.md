@@ -16,15 +16,20 @@
 
 ### Main drawing area palette
 
-- Color 0: background (mono)
-  - On WSC, screen 1 is used as background/wallpaper instead
-- Color 1: foreground
-- Colors 4-15: additional icon palette
+- WS:
+	- Color 0: background
+	- Color 1: foreground
+	- Colors 2-3: additional icon palette
+- WSC:
+	- Color 1: foreground
+	- Color 2: dialog background (color)
+	- Color 3: foreground
+	- Colors 4-15: additional icon palette
 
 ### Bar palette
 
 - Color 2, 3: background, foreground
-  - If the bar is transparent (WSC), colors 0, 1 are used instead
+	- If the bar is transparent (WSC), colors 0, 1 are used instead
 - Color 4, 6, 8, 10, 12, 14: background stages (gradient mode)
 - Color 5, 7, 9, 11, 13, 15: foreground stages (gradient mode)
 
