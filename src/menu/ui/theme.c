@@ -73,7 +73,7 @@ int theme_add_wallpaper(uint16_t feature, const char __far *path) {
         }
 
         uint8_t __far *data = MK_FP(0x1000, bmp->data_start);
-        int color_count = bmp_calculate_color_count(bmp, data);
+        int color_count = bmp_calculate_color_count(bmp, data, 15);
         uint16_t pitch = bmp_calculate_pitch_bytes(bmp);
 
         uint16_t bmp_loader_flags = BMP_LOADER_FLAG_4BPP;

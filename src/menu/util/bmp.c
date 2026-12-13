@@ -21,21 +21,32 @@
 #include "errors.h"
 #include "util/math.h"
 
-int bmp_calculate_color_count(const bmp_header_t __far *bmp, const void __far *data) {
+int bmp_calculate_color_count(const bmp_header_t __far *bmp, const void __far *data, int preferred_max_color_count) {
     int color_count = bmp->color_count;
-    if (!color_count) {
+    if (!color_count || color_count > (1 << bmp->bpp)) {
         color_count = 1 << bmp->bpp;
-    }
-    if (bmp->bpp == 8 && color_count > 16) {
-        color_count = 1;
-        const uint8_t __far *data_chk = data;
-        for (uint16_t y = 0; y < bmp->height; y++) {
-            for (uint16_t x = 0; x < bmp->width; x++, data_chk++) {
-                color_count = MAX(color_count, *data_chk + 1);
-            }
-        }
-    }
-    return color_count;
+	}
+	if (bmp->bpp >= 4 && color_count > preferred_max_color_count) {
+		color_count = 0;
+		const uint8_t __far *data_chk = data;
+		if (bmp->bpp == 8) {
+			for (uint16_t y = 0; y < bmp->height; y++) {
+				for (uint16_t x = 0; x < bmp->width; x++, data_chk++) {
+					color_count = MAX(color_count, *data_chk);
+				}
+			}
+		} else {
+			for (uint16_t y = 0; y < bmp->height; y++) {
+				for (uint16_t x = 0; x < bmp->width >> 1; x++, data_chk++) {
+					uint8_t low = *data_chk & 0x0F;
+					uint8_t high = *data_chk >> 4;
+					color_count = MAX(color_count, MAX(low, high));
+				}
+			}
+		}
+		color_count++;
+	}
+	return color_count;
 }
 
 int bmp_convert_palette_to_rgb4(uint16_t *dest, const void __far *src, int color_count, uint16_t flags) {

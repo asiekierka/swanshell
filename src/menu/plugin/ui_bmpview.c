@@ -71,7 +71,7 @@ int ui_bmpview(const char *path) {
     }
 
     uint8_t __far *data = MK_FP(0x1000, bmp->data_start);
-    int color_count = bmp_calculate_color_count(bmp, data);
+    int color_count = bmp_calculate_color_count(bmp, data, 16);
     uint16_t pitch = bmp_calculate_pitch_bytes(bmp);
 
     uint16_t bmp_loader_flags = 0;
