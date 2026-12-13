@@ -1,5 +1,5 @@
 msgid ""
-msgstr "X-Generator: Weblate 2026.12.2\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 10:45+0000\nLast-Translator: Weblate Admin <kontakt@asie.pl>\nLanguage-Team: Italian <https://weblate.asie.pl/projects/49bitcat/swanshell/it/>\nLanguage: it\nPlural-Forms: nplurals=2; plural=n != 1;\n"
+msgstr "X-Generator: Weblate 2026.12.2\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 22:06+0000\nLast-Translator: Mario Virgili <mariovirgili75@gmail.com>\nLanguage-Team: Italian <https://weblate.asie.pl/projects/49bitcat/swanshell/it/>\nLanguage: it\nPlural-Forms: nplurals=2; plural=n != 1;\n"
 
 msgid "UI_FILE_SELECTOR_PAGE_FORMAT"
 msgstr "Pagina %d/%d"
@@ -154,9 +154,8 @@ msgstr "Abilita automaticamente lo scorrimento dei nomi lunghi, come i nomi dei 
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK"
 msgstr "Forza SRAM veloce"
 
-#, fuzzy
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK_HELP"
-msgstr "Abilita SRAM veloce e velocità di I/O sui modelli a Colori prima di lanciare il gioco.\n\nQuesto può aiutare a ridurre i rallentamenti in certi giochi, ma può anche impattare su compatibilità o invalidare gli speedruns."
+msgstr "Nei modelli Color, questa opzione disabilita gli stati di attesa di default della SRAM e degli I/O prima di lanciare il gioco. Questo può ridurre i rallentamenti in certi giochi, ma può anche impattare su compatibilità o invalidare gli speedruns."
 
 msgid "SETTINGS_PROG_FX_BIOS"
 msgstr "Variante BIOS per caricatore .fx"
@@ -173,9 +172,8 @@ msgstr "Verifica i dati di salvataggio quando vengono copiati dalla cartuccia al
 msgid "SETTINGS_CART_MCU_SPI_SPEED"
 msgstr "Velocità di comunicazione MCU"
 
-#, fuzzy
 msgid "SETTINGS_CART_MCU_SPI_SPEED_HELP"
-msgstr "Imposta la frequenza usata per comunicare con l'MCU della cartuccia. Attualmente è usata per i trasferimenti di file via USB.\n- Bassa: 384 KHz\n- Media: 6 MHz (384 KHz su WS/PCv2)\n- Alta: 24 MHz"
+msgstr "Imposta la frequenza usata per comunicare con l'MCU della cartuccia. Questa è principalmente usata per i trasferimenti di file via USB.\n- Bassa: 384 KHz\n- Media: 6 MHz (384 KHz su WS/PCv2)\n- Alta: 24 MHz"
 
 msgid "SETTINGS_CART_MCU_SPI_SPEED_384KHZ"
 msgstr "Bassa"
@@ -231,9 +229,8 @@ msgstr "Colore primo piano"
 msgid "SETTINGS_THEME_RESET_COLORS"
 msgstr "Resetta i colori"
 
-#, fuzzy
 msgid "SETTINGS_THEME_RESET_COLORS_HELP"
-msgstr "Resetta il colore primario dello sfondo/primo piano."
+msgstr "Resetta il colore dello sfondo e del primo piano."
 
 msgid "SETTINGS_THEME_DARK"
 msgstr "Scuro"
@@ -516,3 +513,54 @@ msgstr "Blu"
 
 msgid "COLOR_PREVIEW"
 msgstr "Anteprima"
+
+msgid "SETTINGS_FILE_HIDE_ICONS_HELP"
+msgstr "Mostra o nasconde le icone alla sinistra del nome del file nella vista per elenco."
+
+msgid "SETTINGS_DEV_FORCE_MONO"
+msgstr "Forza la UI in monocromatico (bianco e nero)"
+
+msgid "SETTINGS_DEV_FORCE_MONO_HELP"
+msgstr "Forza la UI in monocromatico sulle consoles a colori. Utile per testare le variazioni dei temi e della UI."
+
+msgid "SETTINGS_THEME_BAR_STYLE"
+msgstr "Stile dello sfondo"
+
+msgid "SETTINGS_THEME_BAR_STYLE_HELP"
+msgstr "La modalità di riempimento usata dallo sfondo."
+
+msgid "SETTINGS_THEME_SELECTION_TRANSPARENCY"
+msgstr "Seleziona trasparenza"
+
+msgid "SETTINGS_THEME_SELECTION_TRANSPARENCY_HELP"
+msgstr "Quanto deve essere trasparente il colore della barra di selezione rispetto allo sfondo.\n0% - Sfondo pienamente visibile\n100% - Colore della selezione pienamente visibile"
+
+msgid "SETTINGS_THEME_BACKGROUND_COLOR_HELP"
+msgstr "Colore primario dello sfondo."
+
+msgid "SETTINGS_THEME_FOREGROUND_COLOR_HELP"
+msgstr "Colore di primo piano, utilizzato per il testo."
+
+msgid "SETTINGS_THEME_DIALOG_COLOR"
+msgstr "Colore dialogo"
+
+msgid "SETTINGS_THEME_DIALOG_COLOR_HELP"
+msgstr "Colore di sfondo per le finestre di dialogo, pop-ups, etc."
+
+msgid "SETTINGS_THEME_DARK_MODE"
+msgstr "Modalità scura"
+
+msgid "SETTINGS_THEME_DARK_MODE_HELP"
+msgstr "Usa uno sfondo scuro per l'area principale dell'interfaccia utente."
+
+msgid "SETTINGS_THEME_MONO"
+msgstr "Monocromatico"
+
+msgid "SETTINGS_THEME_COLOR"
+msgstr "Colore"
+
+msgid "SETTINGS_DISPLAY_ORIENTATION_HELP"
+msgstr "Configura l'orientamento usato dall'interfaccia utente.\nDi default, Auto prova a riconoscere il modo in cui l'utente sta tenendo la console."
+
+msgid "SETTINGS_FACTORY_RESET_HELP"
+msgstr "Resetta tutte le opzioni di configurazione ai valori iniziali, poi riavvia il sistema."
