@@ -1,5 +1,5 @@
 msgid ""
-msgstr "PO-Revision-Date: 2026-12-13 10:42+0000\nLast-Translator: Kemal Afzal <Kemal-Afzal@outlook.de>\nLanguage-Team: German <https://weblate.asie.pl/projects/49bitcat/swanshell/de/>\nLanguage: de\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 2026.12.2\n"
+msgstr "PO-Revision-Date: 2026-12-13 10:45+0000\nLast-Translator: Weblate Admin <kontakt@asie.pl>\nLanguage-Team: German <https://weblate.asie.pl/projects/49bitcat/swanshell/de/>\nLanguage: de\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 2026.12.2\n"
 
 msgid "UI_FILE_SELECTOR_PAGE_FORMAT"
 msgstr "Seite %d/%d"
@@ -88,13 +88,9 @@ msgstr "Icons ausblenden"
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK"
 msgstr "Schnellen SRAM erzwingen"
 
+#, fuzzy
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK_HELP"
-msgstr ""
-"Aktiviert schnelleren Zugriff auf SRAM und I/O bei Color-Modellen vor Start "
-"des Spiels.\n"
-"\n"
-"Dies kann dafür sorgen, dass das Spiel flüssiger läuft, kann aber auch die "
-"korrekte Funktion stören und macht Speedruns ungültig."
+msgstr "Aktiviert schnelleren Zugriff auf SRAM und I/O bei Color-Modellen vor Start des Spiels.\n\nDies kann dafür sorgen, dass das Spiel flüssiger läuft, kann aber auch die korrekte Funktion stören und macht Speedruns ungültig."
 
 msgid "SETTINGS_PROG_FX_BIOS_HELP"
 msgstr ""
@@ -106,13 +102,9 @@ msgstr ""
 msgid "SETTINGS_CART_MCU_SPI_SPEED"
 msgstr "Kommunikationsgeschwindigkeit des Mikrocontroller"
 
+#, fuzzy
 msgid "SETTINGS_CART_MCU_SPI_SPEED_HELP"
-msgstr ""
-"Legt die Frequenz für die Kommunikation mit dem Mikrokontroller im "
-"Spielmodul. Wird derzeitig für USB Dateiübertragungen verwendet.\n"
-"- Niedrig: 384 kHz\n"
-"- Medium: 6 MHz (384 kHz bei WS/PCv2)\n"
-"- Hoch: 24 MHz"
+msgstr "Legt die Frequenz für die Kommunikation mit dem Mikrokontroller im Spielmodul. Wird derzeitig für USB Dateiübertragungen verwendet.\n- Niedrig: 384 kHz\n- Medium: 6 MHz (384 kHz bei WS/PCv2)\n- Hoch: 24 MHz"
 
 msgid "SETTINGS_CART_MCU_SPI_SPEED_384KHZ"
 msgstr "Niedrig"
@@ -565,6 +557,7 @@ msgstr "Hintergrundfarbe für Dialoge, Pop-up, usw."
 msgid "SETTINGS_THEME_RESET_COLORS"
 msgstr "Farben zurücksetzen"
 
+#, fuzzy
 msgid "SETTINGS_THEME_RESET_COLORS_HELP"
 msgstr "Erste Hinter- und Vordergrundfarbe zurücksetzen."
 
