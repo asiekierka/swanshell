@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: PACKAGE VERSION\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2025-11-11 21:36+0000\nPO-Revision-Date: 2026-12-12 08:57+0000\nLast-Translator: Weblate Admin <kontakt@asie.pl>\nLanguage-Team: Polish <https://weblate.asie.pl/projects/49bitcat/swanshell/pl/>\nLanguage: pl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\nX-Generator: Weblate 2026.12.2\n"
+msgstr "Project-Id-Version: PACKAGE VERSION\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2025-11-11 21:36+0000\nPO-Revision-Date: 2026-12-13 10:45+0000\nLast-Translator: Weblate Admin <kontakt@asie.pl>\nLanguage-Team: Polish <https://weblate.asie.pl/projects/49bitcat/swanshell/pl/>\nLanguage: pl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\nX-Generator: Weblate 2026.12.2\n"
 
 msgid "YES"
 msgstr "Tak"
@@ -86,7 +86,7 @@ msgid "SETTINGS_PROG_SRAM_OVERCLOCK"
 msgstr "Wymuś szybki SRAM"
 
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK_HELP"
-msgstr "Włącza szybsze prędkości dostępu do pamieci SRAM i I/O kartridża na modelach konsoli Color przed włączeniem programu.\n\nOpcja ta może zmniejszyć spowolnienie niektórych programów, lecz może również negatywnie wpłynąć na kompatybilność czy unieważnić czas speedrunu."
+msgstr "Na modelach konsoli Color wyłącza domyślne opóźnienia dostępu do pamieci SRAM i I/O kartridża przed włączeniem programu.\n\nOpcja ta może obniżyć spowolnienie w niektórych programach, lecz może również negatywnie wpłynąć na kompatybilność czy unieważnić czas speedrunu."
 
 msgid "SETTINGS_PROG_FX_BIOS"
 msgstr "Wariant BIOS dla .fx"
@@ -110,7 +110,7 @@ msgid "SETTINGS_CART_MCU_SPI_SPEED"
 msgstr "Prędkość komunikacji MCU"
 
 msgid "SETTINGS_CART_MCU_SPI_SPEED_HELP"
-msgstr "Ustaw częstotliwość używaną do komunikacji z MCU na kartridżu. Obecnie jest ona używana do transferu plików przez USB.\n- Niska: 384 KHz\n- Średnia: 6 MHz (384 KHz na WS/PCv2)\n- Wysoka: 24 MHz"
+msgstr "Ustaw częstotliwość używaną do komunikacji z MCU na kartridżu. Zasadniczo jest ona używana do transferu plików przez USB.\n- Niska: 384 KHz\n- Średnia: 6 MHz (384 KHz na WS/PCv2)\n- Wysoka: 24 MHz"
 
 msgid "SETTINGS_CART_MCU_SPI_SPEED_384KHZ"
 msgstr "Niska"
@@ -540,7 +540,7 @@ msgid "SETTINGS_THEME_RESET_COLORS"
 msgstr "Zresetuj kolory"
 
 msgid "SETTINGS_THEME_RESET_COLORS_HELP"
-msgstr "Zresetuj główne kolory tła i treści."
+msgstr "Zresetuj kolory tła i treści."
 
 msgid "SETTINGS_THEME_DIALOG_COLOR"
 msgstr "Kolor okien dialogowych"
@@ -553,3 +553,24 @@ msgstr "Monochromatyczny"
 
 msgid "SETTINGS_THEME_COLOR"
 msgstr "Kolorowy"
+
+msgid "SETTINGS_FILE_HIDE_ICONS_HELP"
+msgstr "Pokazuje lub ukrywa ikony z lewej strony nazwy pliku w widoku listy."
+
+msgid "SETTINGS_THEME_BAR_STYLE"
+msgstr "Styl tła"
+
+msgid "SETTINGS_THEME_BAR_STYLE_HELP"
+msgstr "Styl wypełnienia używanego przez tło."
+
+msgid "SETTINGS_THEME_BACKGROUND_COLOR_HELP"
+msgstr "Główny kolor tła."
+
+msgid "SETTINGS_THEME_FOREGROUND_COLOR_HELP"
+msgstr "Kolor treści, używany do tekstu."
+
+msgid "SETTINGS_DISPLAY_ORIENTATION_HELP"
+msgstr "Konfiguruje orientację używaną przez interfejs użytkownika.\nDomyślnie, Automatyczna orientacja próbuje wykryć sposób, w jaki użytkownik trzyma konsolę."
+
+msgid "SETTINGS_FACTORY_RESET_HELP"
+msgstr "Zresetuj wszystkie opcje konfiguracyjne do wartości fabrycznych, a następne zrestartuj system."
