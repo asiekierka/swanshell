@@ -7,6 +7,7 @@ weight: 100
 
 - Added: The "Selection transparency" option in the Theming section.
 - Changed: Added additional Y1 help prompts to the Settings menu.
+- Changed: Updated translations: German (Generic).
 - Fixed: Graphical corruption when changing display orientation.
 - Fixed: Minor performance optimizations.
 - Fixed: Some 15-color BMP images not being loaded properly as wallpapers.
