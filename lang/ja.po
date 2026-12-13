@@ -1,5 +1,5 @@
 msgid ""
-msgstr "PO-Revision-Date: 2026-11-11 04:57+0000\nLast-Translator: bigmoonur <bigmoon_ur@outlook.jp>\nLanguage-Team: Japanese <https://weblate.asie.pl/projects/49bitcat/swanshell/ja/>\nLanguage: ja\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\nX-Generator: Weblate 2026.10.1\n"
+msgstr "PO-Revision-Date: 2026-12-13 10:45+0000\nLast-Translator: Weblate Admin <kontakt@asie.pl>\nLanguage-Team: Japanese <https://weblate.asie.pl/projects/49bitcat/swanshell/ja/>\nLanguage: ja\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\nX-Generator: Weblate 2026.12.2\n"
 
 msgid "SUBMENU_OPTION_WITCH"
 msgstr "ウィッチ..."
@@ -126,13 +126,9 @@ msgstr "リスト表示の際、ファイル名等の長い項目名をスクロ
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK"
 msgstr "強制 fast SRAM"
 
+#, fuzzy
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK_HELP"
-msgstr ""
-"カラー表示のできる機種においてゲーム起動時に SRAM と I/O の高速動作を有効にし"
-"ます。\n"
-"\n"
-"一部のプログラムでの処理落ちを軽減させる場合はありますが、互換性の低下や RTA "
-"の成績無効につながる場合があります。"
+msgstr "カラー表示のできる機種においてゲーム起動時に SRAM と I/O の高速動作を有効にします。\n\n一部のプログラムでの処理落ちを軽減させる場合はありますが、互換性の低下や RTA の成績無効につながる場合があります。"
 
 msgid "SETTINGS_PROG_FX_BIOS"
 msgstr ".fx 用 BIOS バリアント"
@@ -146,13 +142,9 @@ msgstr ""
 msgid "SETTINGS_CART_MCU_SPI_SPEED"
 msgstr "MCU 通信速度"
 
+#, fuzzy
 msgid "SETTINGS_CART_MCU_SPI_SPEED_HELP"
-msgstr ""
-"カートリッジ MCU と通信する際の周波数を設定します。現時点では USB 接続での"
-"ファイル転送時に使用されます。\n"
-"- Low: 384 KHz\n"
-"- Medium: 6 MHz （WS/PCv2 では 384 KHz）\n"
-"- High: 24 MHz"
+msgstr "カートリッジ MCU と通信する際の周波数を設定します。現時点では USB 接続でのファイル転送時に使用されます。\n- Low: 384 KHz\n- Medium: 6 MHz （WS/PCv2 では 384 KHz）\n- High: 24 MHz"
 
 msgid "SETTINGS_CART_MCU_SPI_SPEED_384KHZ"
 msgstr "Low"
