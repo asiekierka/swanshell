@@ -60,4 +60,4 @@ This section contains tools for displaying information about the cartridge itsel
 
 ## Language
 
-Select the interface language from one of supported language. The user is asked for their preferred language automatically when swanshell is first launched, as well as after a factory reset.
+Select the interface language from one of the supported languages. The user is asked for their preferred language automatically when swanshell is first launched, as well as after a factory reset.

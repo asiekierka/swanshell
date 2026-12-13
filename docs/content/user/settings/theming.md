@@ -11,7 +11,7 @@ You can use the **Reset colors** option to quickly reset the background and fore
 
 This section configures the UI in *monochrome* mode, as displayed on the non-Color WS and PCv2 models. For testing, this mode can also be forced by using the relevant option in System -> Advanced.
 
-- **Dark mode** [Dark, Light] - Use a dark background for the main area of the user interface.
+- **Dark mode** - Use a dark background for the main area of the user interface.
 
 ![The file list with dark mode enabled.](/swanshell/img/dark_mode.png)
 
@@ -38,7 +38,7 @@ On Linux, one way to create a compatible image is to use [pngquant](https://pngq
 
 ```
 $ pngquant --posterize 4 15 input_image.png
-$ magick input_image-fs8.bmp output_image.bmp
+$ magick input_image-fs8.png output_image.bmp
 ```
 
 You can also use any image editor which supports paletted images.
