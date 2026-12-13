@@ -649,8 +649,8 @@ static void settings_theme_bar_style_name(uint16_t value, char *buf, int buf_len
 
 static const setting_t __far setting_theme_tbar_style = {
     NULL,
-    LK_SETTINGS_THEME_STYLE,
-    NO_HELP,
+    LK_SETTINGS_THEME_BAR_STYLE,
+    LK_SETTINGS_THEME_BAR_STYLE_HELP,
     SETTING_TYPE_CHOICE_BYTE,
     SETTING_FLAG_CHOICE_LIST | SETTING_FLAG_CHOICE_NAMED,
     settings_theme_bar_on_change,
@@ -733,8 +733,8 @@ static const setting_t __far setting_theme_tbar = {
 
 static const setting_t __far setting_theme_bbar_style = {
     NULL,
-    LK_SETTINGS_THEME_STYLE,
-    NO_HELP,
+    LK_SETTINGS_THEME_BAR_STYLE,
+    LK_SETTINGS_THEME_BAR_STYLE_HELP,
     SETTING_TYPE_CHOICE_BYTE,
     SETTING_FLAG_CHOICE_LIST,
     settings_theme_bar_on_change,
@@ -750,7 +750,7 @@ static const setting_t __far setting_theme_bbar_style = {
 static const setting_t __far setting_theme_bbar_background_color_a = {
     NULL,
     LK_SETTINGS_THEME_BACKGROUND_COLOR,
-    NO_HELP,
+    LK_SETTINGS_THEME_BACKGROUND_COLOR_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -770,7 +770,7 @@ static const setting_t __far setting_theme_bbar_background_color_b = {
 static const setting_t __far setting_theme_bbar_foreground_color = {
     NULL,
     LK_SETTINGS_THEME_FOREGROUND_COLOR,
-    NO_HELP,
+    LK_SETTINGS_THEME_FOREGROUND_COLOR_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,

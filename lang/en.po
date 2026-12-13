@@ -161,7 +161,7 @@ msgid "SETTINGS_PROG_SRAM_OVERCLOCK"
 msgstr "Force fast SRAM"
 
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK_HELP"
-msgstr "Enables faster SRAM and I/O speeds on Color models before launching the game.\n\nThis can help alleviate slowdowns in certain programs, but may also hurt compatibility or invalidate speedruns."
+msgstr "On Color models, this option disables default SRAM and I/O wait states before launching the game. This can reduce slowdowns in certain programs, but may also hurt compatibility or invalidate speedruns."
 
 msgid "SETTINGS_PROG_FX_BIOS"
 msgstr "BIOS variant for .fx loader"
@@ -185,7 +185,7 @@ msgid "SETTINGS_CART_MCU_SPI_SPEED"
 msgstr "MCU communication speed"
 
 msgid "SETTINGS_CART_MCU_SPI_SPEED_HELP"
-msgstr "Set the frequency used for communicating with the cartridge MCU. This is currently used for USB file transfers.\n- Low: 384 KHz\n- Medium: 6 MHz (384 KHz on WS/PCv2)\n- High: 24 MHz"
+msgstr "Set the frequency used for communicating with the cartridge MCU. This is primarily used for USB file transfers.\n- Low: 384 KHz\n- Medium: 6 MHz (384 KHz on WS/PCv2)\n- High: 24 MHz"
 
 msgid "SETTINGS_CART_MCU_SPI_SPEED_384KHZ"
 msgstr "Low"
@@ -211,8 +211,11 @@ msgstr "Repeat rate"
 msgid "SETTINGS_CONTROLS_REPEAT_RATE_HELP"
 msgstr "The rate of subsequent button press repeats."
 
-msgid "SETTINGS_THEME_STYLE"
-msgstr "Style"
+msgid "SETTINGS_THEME_BAR_STYLE"
+msgstr "Background style"
+
+msgid "SETTINGS_THEME_BAR_STYLE_HELP"
+msgstr "The fill style used by the background."
 
 msgid "SETTINGS_THEME_BAR_STYLE_SOLID"
 msgstr "Solid color"

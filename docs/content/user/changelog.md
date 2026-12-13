@@ -3,6 +3,13 @@ title: 'Changelog'
 weight: 100
 ---
 
+## swanshell 1.3.1 (13th December 2026)
+
+- Added: The "Selection transparency" option in the Theming section.
+- Changed: Added additional Y1 help prompts to the Settings menu.
+- Fixed: Minor performance optimizations.
+- Fixed: Some 15-color BMP images not being loaded properly as wallpapers.
+
 ## swanshell 1.3.0 (12th December 2026)
 
 - Added: Theming support.

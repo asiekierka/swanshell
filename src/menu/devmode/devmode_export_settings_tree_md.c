@@ -40,6 +40,24 @@ int16_t devmode_export_setting_md(FIL *fp, int depth, const setting_t __far *set
 	f_putc('*', fp); f_putc('*', fp);
 	f_puts(lang_keys[setting->name], fp);
 	f_putc('*', fp); f_putc('*', fp);
+	if (setting->help != 0) {
+		f_putc(' ', fp); f_putc('-', fp); f_putc(' ', fp);
+		// print help string without newlines
+		const char __far *str = lang_keys[setting->help];
+		char c = 0, last_c = 0;
+		while ((c = *(str++)) != 0) {
+			if (c == '\n') {
+				if (last_c == '\n') {
+					continue;
+				} else {
+					f_putc(' ', fp);
+				}
+			} else {
+				f_putc(c, fp);
+			}
+			last_c = c;
+		}
+	}
 	if (setting->type == SETTING_TYPE_FLAG) {
 		f_putc(' ', fp); f_putc('[', fp);
 		f_puts(lang_keys[setting->flag.name_true], fp);
@@ -67,24 +85,6 @@ int16_t devmode_export_setting_md(FIL *fp, int depth, const setting_t __far *set
 			f_puts(buf, fp);
 		}
 		f_putc(']', fp);
-	}
-	if (setting->help != 0) {
-		f_putc(' ', fp); f_putc('-', fp); f_putc(' ', fp);
-		// print help string without newlines
-		const char __far *str = lang_keys[setting->help];
-		char c = 0, last_c = 0;
-		while ((c = *(str++)) != 0) {
-			if (c == '\n') {
-				if (last_c == '\n') {
-					continue;
-				} else {
-					f_putc(' ', fp);
-				}
-			} else {
-				f_putc(c, fp);
-			}
-			last_c = c;
-		}
 	}
 	if (f_putc('\n', fp) < 0) {
 		return FR_INT_ERR;

@@ -20,3 +20,8 @@
     --footer-background: #243;
   }
 }
+
+img {
+	display: block;
+	margin: 0 auto;
+}
