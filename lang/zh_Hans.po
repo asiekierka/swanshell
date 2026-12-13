@@ -1,5 +1,5 @@
 msgid ""
-msgstr "PO-Revision-Date: 2026-07-02 10:33+0000\nLast-Translator: bigmoonur <bigmoon_ur@outlook.jp>\nLanguage-Team: Chinese (Simplified Han script) <https://weblate.asie.pl/projects/49bitcat/swanshell/zh_Hans/>\nLanguage: zh_Hans\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\nX-Generator: Weblate 2026.6.1\n"
+msgstr "PO-Revision-Date: 2026-12-13 10:45+0000\nLast-Translator: Weblate Admin <kontakt@asie.pl>\nLanguage-Team: Chinese (Simplified Han script) <https://weblate.asie.pl/projects/49bitcat/swanshell/zh_Hans/>\nLanguage: zh_Hans\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\nX-Generator: Weblate 2026.12.2\n"
 
 msgid "UI_FILE_SELECTOR_PAGE_FORMAT"
 msgstr "第%d/%d页"
@@ -154,11 +154,9 @@ msgstr "选择文件在文件浏览器中的显示方式。"
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK"
 msgstr "强制 fast SRAM"
 
+#, fuzzy
 msgid "SETTINGS_PROG_SRAM_OVERCLOCK_HELP"
-msgstr ""
-"在 Color 机型上运行游戏时启用更快的 SRAM 和 I/O 速度。\n"
-"\n"
-"这有助于缓解某些程序的卡顿，但也可能影响兼容性或使速通失效。"
+msgstr "在 Color 机型上运行游戏时启用更快的 SRAM 和 I/O 速度。\n\n这有助于缓解某些程序的卡顿，但也可能影响兼容性或使速通失效。"
 
 msgid "SETTINGS_PROG_FX_BIOS"
 msgstr "用于 .fx 加载器的 BIOS 版本"
@@ -172,12 +170,9 @@ msgstr ""
 msgid "SETTINGS_CART_MCU_SPI_SPEED"
 msgstr "MCU 通信速度"
 
+#, fuzzy
 msgid "SETTINGS_CART_MCU_SPI_SPEED_HELP"
-msgstr ""
-"设置与卡带 MCU 通信的频率。目前用于 USB 文件传输。\n"
-"- 低：384 KHz\n"
-"- 中：6 MHz（WS/PCv2上为384 KHz）\n"
-"- 高：24 MHz"
+msgstr "设置与卡带 MCU 通信的频率。目前用于 USB 文件传输。\n- 低：384 KHz\n- 中：6 MHz（WS/PCv2上为384 KHz）\n- 高：24 MHz"
 
 msgid "SETTINGS_CART_MCU_SPI_SPEED_384KHZ"
 msgstr "低"
