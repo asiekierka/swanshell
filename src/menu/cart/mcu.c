@@ -41,6 +41,7 @@ bool mcu_native_mode = false;
 #define READ_BUFFER_SIZE 128
 
 int16_t mcu_reset(bool flash) {
+#ifdef CONFIG_ENABLE_DEV_MODE
 	FIL fp;
 	uint8_t result;
 	unsigned int br;
@@ -73,10 +74,14 @@ int16_t mcu_reset(bool flash) {
 	}
 
 mcu_no_file:
+#else
+	flash = false;
+#endif
 	nile_spi_set_control(NILE_SPI_CLOCK_CART | NILE_SPI_DEV_NONE);
 	if (!nile_mcu_reset(flash))
 		return ERR_MCU_COMM_FAILED;
 
+#ifdef CONFIG_ENABLE_DEV_MODE
 	if (flash) {
 		// Compare MCU footer with MCU.BIN copy
 
@@ -139,13 +144,16 @@ mcu_compare_success:
 		if (!nile_mcu_boot_jump(NILE_MCU_FLASH_START))
 			return ERR_MCU_COMM_FAILED;
 	}
+#endif
 
 	ws_delay_us(NILE_MCU_NATIVE_RESET_TIME_US);
 
+#ifdef CONFIG_ENABLE_DEV_MODE
 	if (flash) {
 		ui_hide();
 		ui_popup_dialog_clear(&dlg);
 	}
+#endif
 
 	// FIXME: Send the first MCU command, that might fail.
 	mcu_native_start();
@@ -153,9 +161,11 @@ mcu_compare_success:
 
 	nile_spi_set_control(NILE_SPI_CLOCK_FAST | NILE_SPI_DEV_NONE);
 
+#ifdef CONFIG_ENABLE_DEV_MODE
 	if (flash) {
 		f_close(&fp);
 	}
+#endif
 
 	mcu_native_mode = true;
 

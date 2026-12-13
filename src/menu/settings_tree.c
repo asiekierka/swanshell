@@ -61,6 +61,7 @@ settings_t settings;
 static const setting_category_t __far settings_system;
 static const setting_category_t __far settings_interface;
 static const setting_category_t __far settings_theme;
+extern const setting_category_t __far settings_devmode;
 
 static const setting_t __far setting_file_show_hidden = {
     s_file_show_hidden_key,
@@ -120,7 +121,7 @@ static const setting_t __far setting_file_sort_order = {
     LK_SETTINGS_FILE_SORT_KEY,
     LK_SETTINGS_FILE_SORT_HELP,
     SETTING_TYPE_CHOICE_BYTE,
-    0,
+    SETTING_FLAG_CHOICE_NAMED,
     NULL,
     .choice = {
         &(ws_ptr_far_static_cast(&settings)->file_sort),
@@ -158,7 +159,7 @@ static const setting_t __far setting_file_view = {
     LK_SETTINGS_FILE_VIEW_KEY,
     LK_SETTINGS_FILE_VIEW_HELP,
     SETTING_TYPE_CHOICE_BYTE,
-    0,
+    SETTING_FLAG_CHOICE_NAMED,
     NULL,
     .choice = {
         &(ws_ptr_far_static_cast(&settings)->file_view),
@@ -232,7 +233,7 @@ static const setting_t __far setting_display_orientation = {
     LK_SETTINGS_DISPLAY_ORIENTATION,
     NO_HELP,
     SETTING_TYPE_CHOICE_BYTE,
-    SETTING_FLAG_CHOICE_LIST,
+    SETTING_FLAG_CHOICE_LIST | SETTING_FLAG_CHOICE_NAMED,
     settings_display_orientation_on_change,
     .choice = {
         &(ws_ptr_far_static_cast(&settings)->display_orientation),
@@ -284,7 +285,7 @@ const setting_t __far setting_language = {
     LK_SETTINGS_LANGUAGE_KEY,
     NO_HELP,
     SETTING_TYPE_CHOICE_BYTE,
-    SETTING_FLAG_CHOICE_LIST,
+    SETTING_FLAG_CHOICE_LIST | SETTING_FLAG_CHOICE_NAMED,
     settings_language_on_change,
     .choice = {
         &(ws_ptr_far_static_cast(&settings)->language),
@@ -349,7 +350,7 @@ static const setting_t __far setting_cart_mcu_spi_speed = {
     LK_SETTINGS_CART_MCU_SPI_SPEED,
     LK_SETTINGS_CART_MCU_SPI_SPEED_HELP,
     SETTING_TYPE_CHOICE_BYTE,
-    0,
+    SETTING_FLAG_CHOICE_NAMED,
     .choice = {
         &(ws_ptr_far_static_cast(&settings)->mcu_spi_speed),
         0, SETTING_MCU_SPI_SPEED_COUNT - 1,
@@ -414,16 +415,35 @@ static const setting_t __far setting_factory_reset = {
     setting_factory_reset_action
 };
 
-static const setting_category_t __far settings_sys_advanced = {
+#ifdef CONFIG_ENABLE_DEV_MODE
+static const setting_t __far setting_devmode = {
+    NULL,
+    LK_SETTINGS_DEVMODE,
+    NO_HELP,
+    SETTING_TYPE_CATEGORY,
+    0,
+    NULL,
+    .category = { &settings_devmode }
+};
+#endif
+
+const setting_category_t __far settings_sys_advanced = {
     LK_SETTINGS_ADVANCED_KEY,
     NO_HELP,
     &settings_system,
-    5,
+    5
+#ifdef CONFIG_ENABLE_DEV_MODE
+	+ 1
+#endif
+    ,
     {
         &setting_program_fast_sram,
         &setting_cart_mcu_spi_speed,
         &setting_program_fx_bios,
         &setting_force_mono,
+#ifdef CONFIG_ENABLE_DEV_MODE
+		&setting_devmode,
+#endif
         &setting_factory_reset
     }
 };
@@ -632,7 +652,7 @@ static const setting_t __far setting_theme_tbar_style = {
     LK_SETTINGS_THEME_STYLE,
     NO_HELP,
     SETTING_TYPE_CHOICE_BYTE,
-    SETTING_FLAG_CHOICE_LIST,
+    SETTING_FLAG_CHOICE_LIST | SETTING_FLAG_CHOICE_NAMED,
     settings_theme_bar_on_change,
     .choice = {
         &(THEME_MEM_HEADER(WS_SRAM_SEGMENT)->tbar.background_col_a_high),

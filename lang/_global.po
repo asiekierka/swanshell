@@ -96,3 +96,10 @@ msgstr "About..."
 
 msgid "ERROR_MCU_BIN_CORRUPT"
 msgstr "Invalid MCU.BIN format!"
+
+# Development mode strings are not translated.
+msgid "SETTINGS_DEVMODE"
+msgstr "Developer features"
+
+msgid "DEVMODE_EXPORT_SETTINGS_TREE_MD"
+msgstr "Export settings tree to Markdown"

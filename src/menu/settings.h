@@ -73,6 +73,13 @@
 #define SETTING_FILE_VIEW_SMALL 1
 
 #define SETTING_FLAG_COLOR_ONLY 0x01
+/**
+ * Whether all choices are separate names as opposed to a range..
+ */
+#define SETTING_FLAG_CHOICE_NAMED 0x40
+/**
+ * Use a pop-up list over a selector menu for the choice.
+ */
 #define SETTING_FLAG_CHOICE_LIST 0x80
 #define SETTING_FLAG_ACTION_NO_ARROW 0x80
 

@@ -20,6 +20,11 @@
 
 // #define CONFIG_DEBUG_FORCE_DISABLE_SECTOR_BUFFER
 
+/**
+ * Enables development mode features. Controlled by Makefile.
+ */
+// #define CONFIG_ENABLE_DEV_MODE
+
 #define CONFIG_MAX_ROM_BANKS 256
 
 #define CONFIG_MEMLAYOUT_SECTOR_BUFFER_SIZE 8192

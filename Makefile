@@ -10,7 +10,12 @@ PYTHON3		?= python3
 UV		?= uv
 LUA		?= $(WONDERFUL_TOOLCHAIN)/bin/wf-lua
 
+ifdef VERSION
+PROD		:= true
+else
 VERSION		?= $(shell git rev-parse --short=8 HEAD)
+PROD		:= false
+endif
 
 # Metadata
 # --------
@@ -29,6 +34,9 @@ CBINDIRS	:= data/menu
 # ---------------------------
 
 DEFINES		:= -DVERSION=\"$(VERSION)\" -DLIBWS_USE_EXTBANK
+ifneq ($(PROD),true)
+DEFINES		+= -DCONFIG_ENABLE_DEV_MODE
+endif
 
 # Libraries
 # ---------
