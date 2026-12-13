@@ -163,7 +163,7 @@ reload_menu:
         uint16_t keys_pressed = ui_selector(&config);
 
         if (keys_pressed == UI_SELECTOR_RELOAD_REQUESTED) {
-            ui_layout_bars_clear();
+        	ui_layout_bars_init();
             ui_draw_statusbar(NULL);
             goto reload_menu;
         }

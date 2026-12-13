@@ -305,6 +305,7 @@ rescan_directory:
         if (keys_pressed == UI_SELECTOR_RELOAD_REQUESTED) {
             reinit_ui = true;
             reinit_dirs = true;
+            ui_layout_bars_init();
             path_depth[path_depth_pos] = config.offset;
             goto rescan_directory;
         }

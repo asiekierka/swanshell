@@ -138,6 +138,7 @@ reload_menu:
         uint16_t keys_pressed = ui_selector(&config.config);
 
         if (keys_pressed == UI_SELECTOR_RELOAD_REQUESTED) {
+        	ui_layout_bars_init();
             goto reload_menu;
         }
 
@@ -189,6 +190,7 @@ reload_menu:
 
         if (keys_pressed == UI_SELECTOR_RELOAD_REQUESTED) {
             reinit_ui = true;
+            ui_layout_bars_init();
             goto reload_menu;
         }
 
@@ -253,7 +255,7 @@ reload_menu:
                     uint8_t vmask = s->choice.mask << s->choice.shift;
                     *value_ptr = (*value_ptr & ~vmask) | ((value << s->choice.shift) & vmask);
 
-                    if (s->choice.value == &settings.display_orientation) {
+                    if (s->name == LK_SETTINGS_DISPLAY_ORIENTATION) {
                         ui_unload_wallpaper();
                         input_wait_clear();
                         reload_required = true;
@@ -276,6 +278,10 @@ reload_menu:
                 s->on_change(s);
                 // Required for "About" titlebar redraw
                 reload_required = true;
+                if (s->name == LK_SETTINGS_DISPLAY_ORIENTATION) {
+                	// Requried for Display orientation
+                 	ui_layout_bars_init();
+                }
             }
             if (reload_required)
                 goto reload_menu;
