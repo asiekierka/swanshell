@@ -92,7 +92,7 @@ static const setting_t __far setting_file_show_saves = {
 static const setting_t __far setting_file_hide_icons = {
     s_file_hide_icons_key,
     LK_SETTINGS_FILE_HIDE_ICONS_KEY,
-    NO_HELP,
+    LK_SETTINGS_FILE_HIDE_ICONS_HELP,
     SETTING_TYPE_FLAG,
     0,
     .flag = {
@@ -231,7 +231,7 @@ static void settings_display_orientation_on_change(const setting_t __far *set) {
 static const setting_t __far setting_display_orientation = {
     s_display_orientation_key,
     LK_SETTINGS_DISPLAY_ORIENTATION,
-    NO_HELP,
+    LK_SETTINGS_DISPLAY_ORIENTATION_HELP,
     SETTING_TYPE_CHOICE_BYTE,
     SETTING_FLAG_CHOICE_LIST | SETTING_FLAG_CHOICE_NAMED,
     settings_display_orientation_on_change,
@@ -409,7 +409,7 @@ static const setting_t __far setting_force_mono = {
 static const setting_t __far setting_factory_reset = {
     NULL,
     LK_SETTINGS_FACTORY_RESET,
-    NO_HELP,
+    LK_SETTINGS_FACTORY_RESET_HELP,
     SETTING_TYPE_ACTION,
     0,
     setting_factory_reset_action
@@ -553,7 +553,7 @@ static const setting_t __far setting_theme_selection_translucency = {
 static const setting_t __far setting_theme_background_color = {
     NULL,
     LK_SETTINGS_THEME_BACKGROUND_COLOR,
-    NO_HELP,
+    LK_SETTINGS_THEME_BACKGROUND_COLOR_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -563,7 +563,7 @@ static const setting_t __far setting_theme_background_color = {
 static const setting_t __far setting_theme_foreground_color = {
     NULL,
     LK_SETTINGS_THEME_FOREGROUND_COLOR,
-    NO_HELP,
+    LK_SETTINGS_THEME_FOREGROUND_COLOR_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -666,7 +666,7 @@ static const setting_t __far setting_theme_tbar_style = {
 static const setting_t __far setting_theme_tbar_background_color_a = {
     NULL,
     LK_SETTINGS_THEME_BACKGROUND_COLOR,
-    NO_HELP,
+    LK_SETTINGS_THEME_BACKGROUND_COLOR_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -686,7 +686,7 @@ static const setting_t __far setting_theme_tbar_background_color_b = {
 static const setting_t __far setting_theme_tbar_foreground_color = {
     NULL,
     LK_SETTINGS_THEME_FOREGROUND_COLOR,
-    NO_HELP,
+    LK_SETTINGS_THEME_FOREGROUND_COLOR_HELP,
     SETTING_TYPE_COLOR,
     0,
     settings_theme_color_on_change,
@@ -701,7 +701,7 @@ static void setting_theme_tbar_reset_colors_action(const setting_t __far *set) {
 static const setting_t __far setting_theme_tbar_reset_colors = {
     NULL,
     LK_SETTINGS_THEME_RESET_COLORS,
-    NO_HELP,
+    LK_SETTINGS_THEME_RESET_COLORS_HELP,
     SETTING_TYPE_ACTION,
     0,
     setting_theme_tbar_reset_colors_action

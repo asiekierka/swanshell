@@ -116,6 +116,9 @@ msgstr "Selects the method of listing files in the file browser."
 msgid "SETTINGS_FILE_HIDE_ICONS_KEY"
 msgstr "Hide icons"
 
+msgid "SETTINGS_FILE_HIDE_ICONS_HELP"
+msgstr "Shows or hides icons to the left of the file in the list view."
+
 msgid "SETTINGS_FILE_OPEN_ROOT_DIRECTORY"
 msgstr "Storage root"
 
@@ -232,6 +235,9 @@ msgstr "How transparent the selection solid color is in front of the wallpaper.\
 msgid "SETTINGS_THEME_BACKGROUND_COLOR"
 msgstr "Background color"
 
+msgid "SETTINGS_THEME_BACKGROUND_COLOR_HELP"
+msgstr "Primary background color."
+
 msgid "SETTINGS_THEME_BACKGROUND_COLOR_2"
 msgstr "Background color 2"
 
@@ -240,6 +246,9 @@ msgstr "Secondary background color, used in gradients."
 
 msgid "SETTINGS_THEME_FOREGROUND_COLOR"
 msgstr "Foreground color"
+
+msgid "SETTINGS_THEME_FOREGROUND_COLOR_HELP"
+msgstr "Foreground color, used for text."
 
 msgid "SETTINGS_THEME_DIALOG_COLOR"
 msgstr "Dialog color"
@@ -251,7 +260,7 @@ msgid "SETTINGS_THEME_RESET_COLORS"
 msgstr "Reset colors"
 
 msgid "SETTINGS_THEME_RESET_COLORS_HELP"
-msgstr "Reset the primary background/foreground color."
+msgstr "Reset the background and foreground color."
 
 msgid "SETTINGS_THEME_DARK_MODE"
 msgstr "Dark mode"
@@ -273,6 +282,9 @@ msgstr "Light"
 
 msgid "SETTINGS_DISPLAY_ORIENTATION"
 msgstr "Display orientation"
+
+msgid "SETTINGS_DISPLAY_ORIENTATION_HELP"
+msgstr "Configures the orientation used by the user interface.\nBy default, Auto tries to detect the way in which the user is holding the console."
 
 msgid "SETTINGS_DISPLAY_ORIENTATION_AUTO"
 msgstr "Auto"
@@ -412,6 +424,9 @@ msgstr "My cartridge"
 
 msgid "SETTINGS_FACTORY_RESET"
 msgstr "Factory reset"
+
+msgid "SETTINGS_FACTORY_RESET_HELP"
+msgstr "Reset all configuration options to stock values, then restart the system."
 
 msgid "SETTINGS_FACTORY_RESET_WARNING"
 msgstr "This option will erase all settings! Do you want to continue?"
