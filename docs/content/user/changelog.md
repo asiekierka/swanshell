@@ -3,6 +3,10 @@ title: 'Changelog'
 weight: 100
 ---
 
+## swanshell DEV
+
+- Fixed: EEPROM game loads not returning to their directory on next boot.
+
 ## swanshell 1.3.1 (13th December 2026)
 
 - Added: The "Selection transparency" option in the Theming section.
