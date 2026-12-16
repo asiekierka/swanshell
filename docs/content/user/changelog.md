@@ -5,6 +5,8 @@ weight: 100
 
 ## swanshell DEV
 
+- Added: The .BMP loader now supports automatically rotating 144x224 images
+  to display them vertically.
 - Fixed: EEPROM game loads not returning to their directory on next boot.
 
 ## swanshell 1.3.1 (13th December 2026)

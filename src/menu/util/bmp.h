@@ -58,6 +58,14 @@ static inline uint16_t bmp_calculate_pitch_bytes(const bmp_header_t __far *bmp) 
 
 int bmp_calculate_color_count(const bmp_header_t __far *bmp, const void __far *data, int preferred_max_color_count);
 int bmp_convert_palette_to_rgb4(uint16_t *dest, const void __far *src, int color_count, uint16_t flags);
+/**
+ * Convert data from a .bmp pixel array to WonderSwan-format tile data.
+ */
 int bmp_convert_data(uint16_t width, uint16_t height, uint16_t pitch, uint16_t bpp, void *dest, const void __far *src, uint16_t flags);
+/**
+ * Rotate the bitmap clockwise into an 8-bits-per-pixel array.
+ * This preserves the vertical flip .bmp pixel arrays have.
+ */
+int bmp_rotate_cw_8bpp(uint16_t src_width, uint16_t src_height, uint16_t pitch, uint16_t bpp, void __far *dest, const void __far *src);
 
 #endif /* UTIL_BMP_H_ */

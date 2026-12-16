@@ -61,6 +61,51 @@ int bmp_convert_palette_to_rgb4(uint16_t *dest, const void __far *src, int color
     return 0;
 }
 
+__attribute__((always_inline))
+static inline void bmp_place_pixel_8bpp(uint8_t __far *dest, uint16_t x, uint16_t y, uint16_t pitch, uint8_t pixel) {
+	dest[y * pitch + x] = pixel;
+}
+
+#define ROTATE_FLIPPED_COORDS_CW(x, y, src_width, src_height) \
+	(y), ((src_width) - 1 - (x))
+
+int bmp_rotate_cw_8bpp(uint16_t src_width, uint16_t src_height, uint16_t pitch, uint16_t bpp, void __far *dest, const void __far *src) {
+	const uint8_t __far *src8 = src;
+    if (bpp == 8) {
+        for (uint8_t y = 0; y < src_height; y++, src8 += pitch) {
+            for (uint8_t x = 0; x < src_width; x++) {
+            	uint8_t pixel = src8[x];
+             	bmp_place_pixel_8bpp(dest,
+              		ROTATE_FLIPPED_COORDS_CW(x, y, src_width, src_height),
+              		src_height, pixel);
+            }
+        }
+    } else if (bpp == 4) {
+	    for (uint8_t y = 0; y < src_height; y++, src8 += pitch) {
+	        for (uint8_t x = 0; x < src_width; x += 2) {
+	        	uint8_t pixel = src8[x >> 1];
+	         	bmp_place_pixel_8bpp(dest,
+					ROTATE_FLIPPED_COORDS_CW(x, y, src_width, src_height),
+	          		src_height, pixel >> 4);
+	         	bmp_place_pixel_8bpp(dest,
+					ROTATE_FLIPPED_COORDS_CW(x + 1, y, src_width, src_height),
+	          		src_height, pixel & 0xF);
+	        }
+	    }
+    } else if (bpp == 1) {
+    	for (uint8_t y = 0; y < src_height; y++, src8 += pitch) {
+	        for (uint8_t x = 0; x < src_width; x++) {
+	        	uint8_t pixel = src8[x >> 3];
+	         	bmp_place_pixel_8bpp(dest,
+					ROTATE_FLIPPED_COORDS_CW(x, y, src_width, src_height),
+	          		src_height, (pixel >> ((x & 7) ^ 7)) & 1);
+	        }
+	    }
+    } else {
+        return ERR_FILE_FORMAT_INVALID;
+    }
+}
+
 int bmp_convert_data(uint16_t width, uint16_t height, uint16_t pitch, uint16_t bpp, void *dest, const void __far *src, uint16_t flags) {
     const uint8_t __far *src8 = src;
     if (bpp == 8) {

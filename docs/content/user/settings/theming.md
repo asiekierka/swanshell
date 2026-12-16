@@ -31,7 +31,7 @@ There's many colors which can be configured, so here's a hint sheet to help figu
 
 In addition, color console models support wallpapers. To set a wallpaper, create a .BMP file with the following specifications:
 
-- 224x144 resolution (including for vertical mode - rotation is not yet supported),
+- 224x144 or 144x224 resolution,
 - at most 16 colors (15 colors is recommended).
 
 On Linux, one way to create a compatible image is to use [pngquant](https://pngquant.org/) and [magick](https://imagemagick.org) in the terminal:

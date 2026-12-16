@@ -22,6 +22,7 @@
 #include <ws.h>
 #include <nilefs.h>
 #include <ws/display.h>
+#include <ws/memory.h>
 #include <ws/system.h>
 #include <wsx/planar_convert.h>
 #include "errors.h"
@@ -59,61 +60,80 @@ static void center_viewport(uint8_t width, uint8_t height) {
 }
 
 int ui_bmpview(const char *path) {
-    bmp_header_t __far* bmp = MK_FP(0x1000, 0x0000);
-    int result = f_read_unbanked(bmp, path, 65535, NULL);
-    if (result != FR_OK) {
-        return result;
-    }
+	ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, 0, {
+		ws_bank_with_rom0(0, {
+		    int result = f_read_unbanked(WS_SRAM_MEM, path, 65535, NULL);
+		    if (result != FR_OK) {
+		        return result;
+		    }
 
-    if (!bmp_is_header_valid(bmp) || bmp->width > WS_DISPLAY_WIDTH_PIXELS
-        || bmp->height > WS_DISPLAY_HEIGHT_PIXELS || bmp->compression != 0) {
-        return ERR_FILE_FORMAT_INVALID;
-    }
+		    bmp_header_t __far* bmp = MK_FP(0x2000, 0x0000);
+		    if (!bmp_is_header_valid(bmp) || bmp->compression != 0) {
+		        return ERR_FILE_FORMAT_INVALID;
+		    }
 
-    uint8_t __far *data = MK_FP(0x1000, bmp->data_start);
-    int color_count = bmp_calculate_color_count(bmp, data, 16);
-    uint16_t pitch = bmp_calculate_pitch_bytes(bmp);
+		    uint16_t width = bmp->width;
+		    uint16_t height = bmp->height;
+		    uint16_t pitch = bmp_calculate_pitch_bytes(bmp);
+		    uint8_t bpp = bmp->bpp;
+		    uint8_t __far *data = MK_FP(0x2000, bmp->data_start);
+		    int color_count = bmp_calculate_color_count(bmp, data, 16);
 
-    uint16_t bmp_loader_flags = 0;
-    void *bmp_loader_dest = (void*) 0x2000;
-    if (ws_system_is_color_active()) {
-        if (color_count > 16) {
-            return ERR_FILE_FORMAT_INVALID;
-        }
-        if (bmp->bpp >= 4) {
-            bmp_loader_flags |= BMP_LOADER_FLAG_4BPP | BMP_LOADER_FLAG_PACKED;
-            bmp_loader_dest = (void*) 0x4000;
-        }
-    }
+		    if (bmp->width > WS_DISPLAY_WIDTH_PIXELS || bmp->height > WS_DISPLAY_HEIGHT_PIXELS) {
+		    	if (bmp->width <= WS_DISPLAY_HEIGHT_PIXELS && bmp->height <= WS_DISPLAY_WIDTH_PIXELS) {
+		     		// this bitmap needs rotation
+					ws_bank_ram_set(1);
+					bmp_rotate_cw_8bpp(bmp->width, bmp->height, pitch, bpp, WS_SRAM_MEM, data);
+					width = bmp->height;
+					height = bmp->width;
+					pitch = bmp->height;
+					bpp = 8;
+					data = WS_SRAM_MEM;
+		     	}
+		    }
 
-    ui_hide();
-    ui_hide_icons();
+		    uint16_t bmp_loader_flags = 0;
+		    void *bmp_loader_dest = (void*) 0x2000;
+		    if (ws_system_is_color_active()) {
+		        if (color_count > 16) {
+		            return ERR_FILE_FORMAT_INVALID;
+		        }
+		        if (bpp >= 4) {
+		            bmp_loader_flags |= BMP_LOADER_FLAG_4BPP | BMP_LOADER_FLAG_PACKED;
+		            bmp_loader_dest = (void*) 0x4000;
+		        }
+		    }
 
-    // set screen
-    ui_layout_clear_pattern();
+		    ui_hide();
+		    ui_hide_icons();
 
-    // configure palette
-    uint8_t __far *palette = MK_FP(0x1000, 14 + bmp->header_size);
-    if (ws_system_is_color_active()) {
-        ws_system_set_mode(bmp->bpp >= 4 ? WS_MODE_COLOR_4BPP_PACKED : WS_MODE_COLOR);
-        bmp_convert_palette_to_rgb4(WS_DISPLAY_COLOR_MEM(0), palette, color_count, bmp_loader_flags);
-        WS_DISPLAY_COLOR_MEM(1)[0] = WS_DISPLAY_COLOR_MEM(0)[0];
-    } else {
-        set_mono_shade_palette(palette, color_count);
-    }
+		    // set screen
+		    ui_layout_clear_pattern();
 
-    result = bmp_convert_data(bmp->width, bmp->height, pitch, bmp->bpp, bmp_loader_dest, data, bmp_loader_flags);
-    if (result) goto bmp_convert_error;
+		    // configure palette
+		    uint8_t __far *palette = MK_FP(0x2000, 14 + bmp->header_size);
+		    if (ws_system_is_color_active()) {
+		        ws_system_set_mode(bpp >= 4 ? WS_MODE_COLOR_4BPP_PACKED : WS_MODE_COLOR);
+		        bmp_convert_palette_to_rgb4(WS_DISPLAY_COLOR_MEM(0), palette, color_count, bmp_loader_flags);
+		        WS_DISPLAY_COLOR_MEM(1)[0] = WS_DISPLAY_COLOR_MEM(0)[0];
+		    } else {
+		        set_mono_shade_palette(palette, color_count);
+		    }
 
-    center_viewport(bmp->width, bmp->height);
-    outportw(WS_DISPLAY_CTRL_PORT, (16 << 8) | WS_DISPLAY_CTRL_SCR2_ENABLE | WS_DISPLAY_CTRL_SCR2_WIN_INSIDE);
-    input_wait_any_key();
+		    result = bmp_convert_data(width, height, pitch, bpp, bmp_loader_dest, data, bmp_loader_flags);
+		    if (result) goto bmp_convert_error;
+
+		    center_viewport(width, height);
+		    outportw(WS_DISPLAY_CTRL_PORT, (16 << 8) | WS_DISPLAY_CTRL_SCR2_ENABLE | WS_DISPLAY_CTRL_SCR2_WIN_INSIDE);
+		    input_wait_any_key();
 
 bmp_convert_error:
-    ui_init();
-    settings_load();
+		    ui_init();
+		    settings_load();
 
-    ui_layout_clear(0);
+		    ui_layout_clear(0);
 
-    return result;
+		    return result;
+		});
+	});
 }

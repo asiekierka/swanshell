@@ -61,46 +61,61 @@ int theme_add_wallpaper(uint16_t feature, const char __far *path) {
     strncpy(path_copy, path, FF_LFN_BUF);
 
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, 0, {
-        bmp_header_t __far* bmp = MK_FP(0x1000, 0x0000);
-        int result = f_read_unbanked(bmp, path_copy, 65535, NULL);
-        if (result != FR_OK) {
-            return result;
-        }
+	    ws_bank_with_rom0(0, {
+	        int result = f_read_unbanked(WS_SRAM_MEM, path_copy, 65535, NULL);
+	        if (result != FR_OK) {
+	            return result;
+	        }
 
-        if (!bmp_is_header_valid(bmp) || bmp->width != WS_DISPLAY_WIDTH_PIXELS
-            || bmp->height > WS_DISPLAY_HEIGHT_PIXELS || bmp->compression != 0) {
-            return ERR_FILE_FORMAT_INVALID;
-        }
+		    bmp_header_t __far* bmp = MK_FP(0x2000, 0x0000);
+		    if (!bmp_is_header_valid(bmp) || bmp->compression != 0) {
+		        return ERR_FILE_FORMAT_INVALID;
+		    }
 
-        uint8_t __far *data = MK_FP(0x1000, bmp->data_start);
-        int color_count = bmp_calculate_color_count(bmp, data, 15);
-        uint16_t pitch = bmp_calculate_pitch_bytes(bmp);
+		    uint16_t width = bmp->width;
+		    uint16_t height = bmp->height;
+		    uint16_t pitch = bmp_calculate_pitch_bytes(bmp);
+		    uint8_t bpp = bmp->bpp;
+		    uint8_t __far *data = MK_FP(0x2000, bmp->data_start);
+		    int color_count = bmp_calculate_color_count(bmp, data, 16);
 
-        uint16_t bmp_loader_flags = BMP_LOADER_FLAG_4BPP;
-        void *bmp_loader_dest = (void*) 0x8000;
-        if (color_count > 16) {
-            return ERR_FILE_FORMAT_INVALID;
-        }
+		    if (bmp->width > WS_DISPLAY_WIDTH_PIXELS || bmp->height > WS_DISPLAY_HEIGHT_PIXELS) {
+		    	if (bmp->width <= WS_DISPLAY_HEIGHT_PIXELS && bmp->height <= WS_DISPLAY_WIDTH_PIXELS) {
+		     		// this bitmap needs rotation
+					ws_bank_ram_set(1);
+					bmp_rotate_cw_8bpp(bmp->width, bmp->height, pitch, bpp, WS_SRAM_MEM, data);
+					width = bmp->height;
+					height = bmp->width;
+					pitch = bmp->height;
+					bpp = 8;
+					data = WS_SRAM_MEM;
+		     	}
+		    }
 
-        ui_unload_wallpaper();
-        uint8_t __far *bmp_palette = MK_FP(0x1000, 14 + bmp->header_size);
+	        uint16_t bmp_loader_flags = BMP_LOADER_FLAG_4BPP;
+	        void *bmp_loader_dest = (void*) 0x8000;
+	        if (color_count > 16) {
+	            return ERR_FILE_FORMAT_INVALID;
+	        }
 
-        int palette_offset = color_count < 16 ? 1 : 0;
-        bmp_convert_palette_to_rgb4(palette + palette_offset, bmp_palette, color_count, bmp_loader_flags);
-        palette[0] = palette[palette_offset];
-        if (palette_offset) {
-            // Color 0 is always transparent. To better support shadow tricks on the wallpaper,
-            // try to move <= 15-color BMPs to use indices 1..15, as opposed to 0..14.
-            bmp_loader_flags |= BMP_LOADER_FLAG_4BPP_ADD_1;
-        }
+	        ui_unload_wallpaper();
+	        uint8_t __far *bmp_palette = MK_FP(0x2000, 14 + bmp->header_size);
 
-        result = bmp_convert_data(bmp->width, bmp->height, pitch, bmp->bpp, bmp_loader_dest, data, bmp_loader_flags);
-        if (result) {
-            return result;
-        }
+	        int palette_offset = color_count < 16 ? 1 : 0;
+	        bmp_convert_palette_to_rgb4(palette + palette_offset, bmp_palette, color_count, bmp_loader_flags);
+	        palette[0] = palette[palette_offset];
+	        if (palette_offset) {
+	            // Color 0 is always transparent. To better support shadow tricks on the wallpaper,
+	            // try to move <= 15-color BMPs to use indices 1..15, as opposed to 0..14.
+	            bmp_loader_flags |= BMP_LOADER_FLAG_4BPP_ADD_1;
+	        }
 
-        uint16_t height = bmp->height;
-        ws_bank_with_ram(theme_bank, {
+	        result = bmp_convert_data(width, height, pitch, bpp, bmp_loader_dest, data, bmp_loader_flags);
+	        if (result) {
+	            return result;
+	        }
+
+	        ws_bank_ram_set(theme_bank);
             theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
             uint8_t __far *dest = MK_FP(0x1000, 512);
 
@@ -132,7 +147,7 @@ int theme_add_wallpaper(uint16_t feature, const char __far *path) {
                     memcpy(dest + 32 + (WS_DISPLAY_HEIGHT_PIXELS * 4 * i) + copy_offset, ptr, copy_height);
                 }
             }
-        });
+		});
     });
 
     theme_save();
