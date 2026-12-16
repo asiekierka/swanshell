@@ -58,16 +58,13 @@ exit_no_launch:
             return result;
         } else if (!strcasecmp(ext, s_file_ext_fx) || !strcasecmp(ext, s_file_ext_bin)) {
             // TODO: Do some checks on the .bin file
-            return launch_athena_boot_curdir_as_rom_wip(path);
+            return launch_athena_boot(path, 0);
         } else if (!strcasecmp(ext, s_file_ext_vgm) || !strcasecmp(ext, s_file_ext_vgz)) {
-            if (flags & LAUNCH_ROUTER_USE_SERIAL_OUT) return ERR_FILE_NOT_EXECUTABLE;
             code = ui_vgmplay(path);
         } else if (!strcasecmp(ext, s_file_ext_wav)) {
-            if (flags & LAUNCH_ROUTER_USE_SERIAL_OUT) return ERR_FILE_NOT_EXECUTABLE;
             code = ui_wavplay(path);
         } else if (!strcasecmp(ext, s_file_ext_bmp)) {
             // SRAM corrupted by this operation
-            if (flags & LAUNCH_ROUTER_USE_SERIAL_OUT) return ERR_FILE_NOT_EXECUTABLE;
             return ui_bmpview(path);
         } else if (!strcasecmp(ext, s_file_ext_bfb)) {
             return launch_bfb(path);

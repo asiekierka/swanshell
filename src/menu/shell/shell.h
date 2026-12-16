@@ -22,6 +22,18 @@
 #include <stdint.h>
 #include <wonderful.h>
 
+typedef struct {
+	union {
+		char *path;
+		int16_t result;
+	};
+} shell_arg_buffer_t;
+
+/**
+ * Buffer for passing arguments from the shell task.
+ */
+extern shell_arg_buffer_t shell_arg_buffer;
+
 /**
  * Initialize the USB shell.
  */
@@ -47,6 +59,7 @@ enum {
     SHELL_RET_IDLE = 0,
     SHELL_RET_REFRESH_UI,
     SHELL_RET_LAUNCH_IN_PSRAM,
+    SHELL_RET_LAUNCH_ROUTER
 };
 
 #endif /* SHELL_H_ */

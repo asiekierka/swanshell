@@ -504,7 +504,7 @@ static int16_t launch_athena_create_save_ini(uint32_t id, char *ram0_path) {
 }
 
 __attribute__((noinline))
-static int16_t launch_athena_boot_curdir_as_rom_wip_inner(const char __far *name, uint32_t *id) {
+static int16_t launch_athena_boot_cwd_as_rom_inner(const char *name, uint32_t *id) {
     FILINFO fi;
     DIR dp;
     char buffer[FF_LFN_BUF + 1];
@@ -573,7 +573,7 @@ static int16_t launch_athena_boot_curdir_as_rom_wip_inner(const char __far *name
             uint32_t mtime = ww_fat_to_freya_time(fi.fdate, fi.ftime);
             athena_romfile_type_t f_type = type;
             if (i == 0) {
-                if (!strcmp(name, fi.fname)) {
+                if (!strcasecmp(name, fi.fname)) {
                     f_type = ATHENA_ROMFILE_TYPE_ROM0_BOOT;
                 }
             }
@@ -623,14 +623,27 @@ static int16_t launch_athena_boot_curdir_as_rom_wip_inner(const char __far *name
     return FR_OK;
 }
 
-int16_t launch_athena_boot_curdir_as_rom_wip(const char __far *name) {
+int16_t launch_athena_boot(char *path, uint16_t flags) {
+	int16_t result;
+	const char *name = path;
+
+	// Change working directory to the location of the .fx file.
+	char *ext = (char*) strrchr(path, '/');
+	if (ext != NULL) {
+		name = ext + 1;
+		*ext = 0;
+		result = f_chdir(path);
+		*ext = '/';
+		if (result != FR_OK) return result;
+	}
+
     // Force horizontal orientation to handle capture cards which rely on it for automatic rotation.
     // This could be done later in the chain to allow the loading message to be read correctly,
     // but this scenario is rather obscure...
 	signal_display_orientation(WS_LCD_ICON_ORIENT_H);
 
     uint32_t id;
-    int16_t result = launch_athena_boot_curdir_as_rom_wip_inner(name, &id);
+    result = launch_athena_boot_cwd_as_rom_inner(name, &id);
    	outportb(WS_LCD_ICON_PORT, 0);
     if (result != FR_OK) return result;
 

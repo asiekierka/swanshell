@@ -63,7 +63,11 @@ typedef enum {
  */
 int16_t launch_athena_romfile_add(const char *path, athena_romfile_type_t type, uint32_t *id, uint32_t mtime);
 
-int16_t launch_athena_boot_curdir_as_rom_wip(const char __far *name);
+/**
+ * @brief Boot the file pointed to by path, with its directory contents as rom0
+ * and a surrouding save directory as ram0.
+ */
+int16_t launch_athena_boot(char *path, uint16_t flags);
 
 /**
  * @brief Copy SRAM contents to directory

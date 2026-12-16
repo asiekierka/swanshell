@@ -39,7 +39,8 @@
 
 #define NOINLINE __attribute__((noinline))
 
-uint8_t shell_task_mem[1216];
+shell_arg_buffer_t shell_arg_buffer;
+uint8_t shell_task_mem[CONFIG_SHELL_TASK_MEM_SIZE];
 #define shell_task ((task_t*) shell_task_mem)
 
 #define SHELL_LINE_LENGTH 128
@@ -173,10 +174,9 @@ void shell_print_newline(void) {
 }
 
 NOINLINE static int16_t shell_launch_file(char *path) {
-    const char *ext = (const char*) strrchr(path, '.');
-    if (ext == NULL) return ERR_FILE_NOT_EXECUTABLE;
-    int16_t code = launch_router_file(path, ext, 0);
-    shell_task_yield(SHELL_RET_REFRESH_UI);
+	shell_arg_buffer.path = path;
+    shell_task_yield(SHELL_RET_LAUNCH_ROUTER);
+    int16_t code = shell_arg_buffer.result;
     return code == LAUNCH_ROUTER_OK_SRAM_UNCHANGED ? 0 : code;
 }
 
@@ -618,6 +618,12 @@ bool shell_tick(void) {
         case SHELL_RET_LAUNCH_IN_PSRAM: {
             launch_in_psram(bootstub_data->prog.size);
         } return false;
+        case SHELL_RET_LAUNCH_ROUTER: {
+        	char *path = shell_arg_buffer.path;
+	        const char *ext = (const char*) strrchr(path, '.');
+	        if (ext == NULL) return ERR_FILE_NOT_EXECUTABLE;
+	        shell_arg_buffer.result = launch_router_file(path, ext, 0);
+        } return true;
         default: return false;
     }
 }
