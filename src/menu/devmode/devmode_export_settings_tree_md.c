@@ -113,10 +113,9 @@ int16_t devmode_export_settings_tree_md(void) {
 	if (result != FR_OK) return result;
 
 	result = devmode_export_setting_category_md(&fp, 0, &settings_root);
-	f_close(&fp);
 	if (result != FR_OK) return result;
 
-	return FR_OK;
+	return f_close(&fp);
 }
 
 #endif /* CONFIG_ENABLE_DEV_MODE */

@@ -166,9 +166,7 @@ static int16_t ww_copy_to_file(FIL *fp, const char __far* filename, uint16_t _si
     }
 
     ui_popup_dialog_clear(&dlg);
-
-    f_close(&outfp);
-    return FR_OK;
+    return f_close(&outfp);
 }
 
 int16_t ww_ui_extract_from_rom(const char __far* filename) {
@@ -269,6 +267,5 @@ int16_t ww_ui_extract_from_rom(const char __far* filename) {
         // TODO: handle unknown BIOS versions
     }
 
-    f_close(&fp);
-    return 0;
+    return f_close(&fp);
 }

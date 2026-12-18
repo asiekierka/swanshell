@@ -16,6 +16,7 @@
  */
 
 // WAV_BUFFER0, WAV_BUFFER1
+#include "util/file.h"
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 
 #include <limits.h>
@@ -374,12 +375,12 @@ int ui_wavplay(const char *path) {
     outportb(WS_SOUND_CH_CTRL_PORT, 0);
 
 ui_wavplay_end:
-    f_close(&fp);
+	result = f_close_result(&fp, result);
 
     if (!ws_system_is_color_active()) {
         ui_init();
         settings_load();
     }
 
-    return 0;
+    return result;
 }

@@ -128,7 +128,7 @@ int16_t launch_athena_begin(const char __far *bios_path, const char __far *os_pa
             if (result != FR_OK) goto launch_athena_begin_done;
         });
 
-        f_close(&fp);
+        result = f_close_result(&fp, result);
 
         strcpy(buffer, os_path);
         result = f_open(&fp, buffer, FA_OPEN_EXISTING | FA_READ);
@@ -153,7 +153,7 @@ int16_t launch_athena_begin(const char __far *bios_path, const char __far *os_pa
     });
 
 launch_athena_begin_done:
-    f_close(&fp);
+	result = f_close_result(&fp, result);
     return result;
 }
 
@@ -466,7 +466,7 @@ int16_t launch_athena_romfile_add(const char *path, athena_romfile_type_t type, 
             ATHENA_OS_FOOTER.file_count++;
 
 launch_athena_romfile_add_done:
-        f_close(&fp);
+		result = f_close_result(&fp, result);
         outportw(WS_CART_EXTBANK_RAM_PORT, prev_ram);
 
         return result;

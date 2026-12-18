@@ -18,6 +18,7 @@
 #ifndef UTIL_FILE_H_
 #define UTIL_FILE_H_
 
+#include <nilefs/ff.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <wonderful.h>
@@ -35,6 +36,16 @@ extern uint8_t sector_buffer[CONFIG_MEMLAYOUT_SECTOR_BUFFER_SIZE];
 #endif
 
 typedef bool (*filinfo_predicate_t)(const FILINFO __far*, const char __far*);
+
+static inline int16_t f_close_result(FIL *fp, int16_t result) {
+	int16_t close_result = f_close(fp);
+	return result ? result : close_result;
+}
+
+static inline int16_t f_closedir_result(DIR *dp, int16_t result) {
+	int16_t close_result = f_closedir(dp);
+	return result ? result : close_result;
+}
 
 /**
  * Return true if any file inside the directory matches the predicate.

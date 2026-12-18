@@ -235,7 +235,7 @@ void theme_reset(void) {
 }
 
 __attribute__((noinline))
-static int _theme_load(void) {
+static int16_t _theme_load(void) {
     theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
     // Clear magic to catch failed reads
     header->magic = 0;
@@ -249,10 +249,8 @@ static int _theme_load(void) {
 int theme_init(void) {
     theme_bank = asset_heap_alloc_banks(1);
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
-        _theme_load();
-
         theme_header_t __far* header = THEME_MEM_HEADER(WS_SRAM_SEGMENT);
-        if (header->magic != THEME_MAGIC || header->version > THEME_VERSION) {
+        if (_theme_load() || header->magic != THEME_MAGIC || header->version > THEME_VERSION) {
             theme_reset();
         }
     });
@@ -270,7 +268,6 @@ int theme_save(void) {
 
     ws_bank_with_rom0(theme_bank, {
         result = f_write(&fp, MK_FP(0x2000, 0x0000), size, &bw);
-        f_close(&fp);
-        return result;
+        return f_close_result(&fp, result);
     });
 }

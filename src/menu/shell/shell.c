@@ -217,7 +217,7 @@ NOINLINE static void shell_upload(const char *path) {
         result = f_open(&fp, path, FA_WRITE | FA_CREATE_ALWAYS);
         if (result == FR_OK) {
             result = f_write_rom_banked(&fp, 0, size, shell_file_callback, NULL, false);
-            f_close(&fp);
+            result = f_close_result(&fp, result);
         }
         nile_mcu_native_cdc_write_string_const(s_new_line);
     }
@@ -250,7 +250,7 @@ NOINLINE static void shell_download(const char *path) {
             nile_mcu_native_cdc_write_string_const(s_awaiting_xmodem_transfer);
         }
         result = xmodem_send(shell_download_callback, &fp);
-        f_close(&fp);
+        result = f_close_result(&fp, result);
     }
     if (result != FR_OK) {
         nile_mcu_native_cdc_write_string_const(s_new_line);
@@ -310,7 +310,7 @@ NOINLINE static void shell_cat(const char *path) {
             if (result != FR_OK) break;
             nile_mcu_native_cdc_write_string(buf);
         }
-        f_close(&fp);
+        result = f_close_result(&fp, result);
     }
     if (result != FR_OK) {
         nile_mcu_native_cdc_write_string_const(s_new_line);

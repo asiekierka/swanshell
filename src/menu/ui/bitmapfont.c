@@ -357,7 +357,7 @@ static int16_t bitmapfont_load_font(uint16_t id, const char __far *filename) {
     uint16_t bank_count = (f_size(&fp) + 65535) >> 16;
     uint16_t start_bank = asset_heap_alloc_banks(bank_count);
     result = f_read_rom_banked(&fp, start_bank, f_size(&fp), NULL, NULL);
-    f_close(&fp);
+    result = f_close_result(&fp, result);
     if (result == FR_OK) {
         font_banks[id] = start_bank;
         font_offsets[id] = 0x0000;

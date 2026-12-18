@@ -43,6 +43,8 @@
 
 #define COMPARE(a, b) (((a) == (b)) ? 0 : (((a) < (b)) ? -1 : 1))
 
+#define COMPARE_OR(a, b) (((a) == 0) ? (b) : (a))
+
 static int compare_filenames(const file_selector_entry_t __far* a, const file_selector_entry_t __far* b, void *userdata) {
     uint16_t mode = (uint16_t) userdata;
     bool a_dir = a->fno.fattrib & AM_DIR;
@@ -57,9 +59,9 @@ static int compare_filenames(const file_selector_entry_t __far* a, const file_se
         case SETTING_FILE_SORT_NAME_DESC:
             return strcasecmp(b->fno.fname, a->fno.fname);
         case SETTING_FILE_SORT_DATE_ASC:
-            return COMPARE(a->fno.fdate, b->fno.fdate) || COMPARE(a->fno.ftime, b->fno.ftime);
+            return COMPARE_OR(COMPARE(a->fno.fdate, b->fno.fdate), COMPARE(a->fno.ftime, b->fno.ftime));
         case SETTING_FILE_SORT_DATE_DESC:
-            return COMPARE(b->fno.fdate, a->fno.fdate) || COMPARE(b->fno.ftime, a->fno.ftime);
+            return COMPARE_OR(COMPARE(b->fno.fdate, a->fno.fdate), COMPARE(b->fno.ftime, a->fno.ftime));
         case SETTING_FILE_SORT_SIZE_ASC:
             return COMPARE(a->fno.fsize, b->fno.fsize);
         case SETTING_FILE_SORT_SIZE_DESC:

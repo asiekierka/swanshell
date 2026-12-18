@@ -391,7 +391,7 @@ int16_t ww_ui_create_image(void) {
     /// ... failing that, non-contiguous will do.
     if (result != FR_OK)
         result = f_lseek(&fp, 524288L);
-    f_close(&fp);
+    result = f_close_result(&fp, result);
     if (result != FR_OK)
         return result;
 

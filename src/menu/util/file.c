@@ -108,8 +108,7 @@ int f_read_unbanked(void __far *dest, const char __far *path, uint16_t max_size,
     }
 
     result = f_read(&fp, dest, f_size(&fp), (uint16_t*) (length ? length : &br));
-    f_close(&fp);
-    return result;
+   	return f_close_result(&fp, result);
 }
 
 int16_t f_read_sram_banked(FIL* fp, uint16_t bank, uint32_t btr, fbanked_progress_callback_t cb, void *userdata) {

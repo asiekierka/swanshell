@@ -249,8 +249,7 @@ int16_t launch_get_rom_metadata(const char *path, launch_rom_metadata_t *meta) {
         }
     }
 
-    f_close(&f);
-    return FR_OK;
+    return f_close(&f);
 }
 
 static int16_t preallocate_file(const char *path, FIL *fp, uint8_t fill_byte, uint32_t file_size, const char *src_path, uint16_t lk, uint16_t lk_overdump) {
@@ -327,7 +326,7 @@ static int16_t preallocate_file(const char *path, FIL *fp, uint8_t fill_byte, ui
             ui_popup_dialog_draw_update(&dlg);
         }
 preallocate_file_copy_end:
-        f_close(&src_fp);
+        result = f_close_result(&src_fp, result);
     } else {
         // Fill bytes.
         memset(buffer, fill_byte, buffer_size);
@@ -579,7 +578,7 @@ int16_t launch_backup_save_data(void) {
                     }
                 }
 
-                f_close(&save_fp);
+                result = f_close_result(&save_fp, result);
                 if (result != FR_OK) {
                     goto launch_backup_save_data_return_result;
                 }
@@ -588,7 +587,7 @@ int16_t launch_backup_save_data(void) {
     }
 
 launch_backup_save_data_return_result:
-    f_close(&fp);
+    f_close_result(&fp, result);
 
     // without meta provided, it either deletes SAVE.INI or generates a new one
     if (had_save_data || !launch_should_save_path_info()) {
@@ -744,7 +743,7 @@ int16_t launch_restore_save_data(char *path, const launch_rom_metadata_t *meta) 
     }
 
 launch_restore_save_data_ini_end:
-    result = result || f_close(&fp);
+	result = f_close_result(&fp, result);
     if (result == FR_OK) {
         // TODO: Move this back between meta->sram_size and meta->flash_size.
         // There appears to be a bug which causes some part of this EEPROM save operation

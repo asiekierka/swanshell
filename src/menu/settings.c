@@ -102,7 +102,7 @@ int16_t settings_load(void) {
     }
 
 settings_load_error_opened:
-    result = result || f_close(&fp);
+	result = f_close_result(&fp, result);
 
 settings_load_error:
     return result;
@@ -146,12 +146,7 @@ int16_t settings_save(void) {
         return result;
 
     result = settings_save_category(&fp, &settings_root);
-    if (result != FR_OK) {
-        f_close(&fp);
-        return result;
-    }
-
-    return f_close(&fp);
+    return f_close_result(&fp, result);
 }
 
 bool settings_language_prefer_large_fonts(void) {
