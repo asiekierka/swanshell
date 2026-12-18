@@ -65,9 +65,10 @@ static void ui_fill_bar(uint16_t y, uint8_t style) {
         bitmap_rect_fill(&ui_bitmap, 0, y, screen_width, 8, BITMAP_COLOR(0, 0xE, BITMAP_COLOR_MODE_STORE));
     } break;
     case THEME_BAR_STYLE_GRADIENT_LR: {
-        int width = (screen_width + 6) / 7;
         for (int i = 0; i < 7; i++) {
-            bitmap_rect_fill(&ui_bitmap, width * i, y, width, 8, BITMAP_COLOR(i * 2 + 2, 0xE, BITMAP_COLOR_MODE_STORE));
+            int x0 = (screen_width * i) / 7;
+            int x1 = (screen_width * (i + 1)) / 7;
+            bitmap_rect_fill(&ui_bitmap, x0, y, x1 - x0, 8, BITMAP_COLOR(i * 2 + 2, 0xE, BITMAP_COLOR_MODE_STORE));
         }
     } break;
     case THEME_BAR_STYLE_GRADIENT_UD: {
