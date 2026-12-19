@@ -275,7 +275,11 @@ static bool __bitmapfont_box_line_next(bitmapfont_box_line_state_t *state, uint1
 	         	state->width = prev_width;
 	          	return true;
 	        } else {
-	        	uint16_t new_width = width + bitmapfont_get_char_width(ch);
+				uint16_t char_width = 0;
+				if (ch >= 0x20) {
+					char_width = __bitmapfont_get_char_width(__bitmapfont_find_char(ch));
+				}
+	        	uint16_t new_width = width + char_width;
 		        if (new_width > max_width) {
 					if (break_str != NULL) {
 				     	state->end = break_str;
