@@ -22,7 +22,18 @@
 #include <stdint.h>
 #include <ws.h>
 
-extern uint16_t input_pressed, input_held, input_released;
+/**
+ * Keys pressed before the last input_update() call.
+ */
+extern uint16_t input_pressed;
+/**
+ * Keys held before the last input_update() call.
+ */
+extern uint16_t input_held;
+/**
+ * Keys released before the last input_update() call.
+ */
+extern uint16_t input_released;
 
 #define KEY_UP WS_KEY_X1
 #define KEY_DOWN WS_KEY_X3
@@ -34,12 +45,34 @@ extern uint16_t input_pressed, input_held, input_released;
 #define KEY_ALEFT WS_KEY_Y4
 #define KEY_ARIGHT WS_KEY_Y2
 
+#define KEY_PCV2_ESC WS_KEY_START
+#define KEY_PCV2_PASS WS_KEY_B
+#define KEY_PCV2_CIRCLE WS_KEY_A
 #define KEY_PCV2_CLEAR (1 << 12)
+/**
+ * Third action button in vertical mode; mapped to X1
+ */
 #define KEY_VERT_Y (1 << 13)
+/**
+ * Fourth action button in vertical mode; mapped to X2
+ */
 #define KEY_VERT_X (1 << 14)
 
-void vblank_input_update(void);
+#define KEY_BIT_MIN 1
+#define KEY_BIT_MAX 14
+#define KEY_BIT_COUNT ((KEY_BIT_MAX) - (KEY_BIT_MIN) + 1)
+
+/**
+ * Helper function - scans for key input during VBlank.
+ */
+void input_vblank_handler(void);
+/**
+ * Clear all key input state.
+ */
 void input_reset(void);
+/**
+ * Update public key input state with scanned information.
+ */
 void input_update(void);
 /**
  * Wait until no key is pressed anymore.

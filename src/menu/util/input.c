@@ -55,34 +55,38 @@ uint16_t input_pressed, input_held, input_released;
 // X4  X2        A
 //   X3        B
 
-void vblank_input_update(void) {
+void input_vblank_handler(void) {
 	uint16_t keys = ws_keypad_scan();
-	if (keys && ws_system_get_model() == WS_MODEL_PCV2) {
-		// WS:   ....yyyyxxxxbas.
-		// PCv2: ....pc1Cre1vud1l
-		// remapped:
-		//       ...C...vldrupce.
-		keys =
-			  ((keys & 0x0800) >>  8) /*p*/
-			| ((keys & 0x0400) >>  8) /*c*/
-			| ((keys & 0x0100) <<  4) /*C*/
-			| ((keys & 0x0080) >>  2) /*r*/
-			| ((keys & 0x0040) >>  5) /*e*/
-			| ((keys & 0x0010) <<  4) /*v*/
-			| ((keys & 0x0008) <<  1) /*u*/
-			| ((keys & 0x0004) <<  4) /*d*/
-			| ((keys & 0x0001) <<  7);/*l*/
-	} else if (!bitmap_rotation) {
-		// WS:   ....yyyyxxxxbas.
-		// remapped:
-		//       .xx...bayyyyxxs.
-		keys =
-			  ((keys & 0x0E00) >> 5)
-			| ((keys & 0x0100) >> 1)
-			| ((keys & 0x0002))
-			| ((keys & 0x000C) << 6)
-			| ((keys & 0x00C0) >> 4)
-			| ((keys & 0x0030) << 9);
+	if (keys) {
+		if ((keys & (~0x222)) && ws_system_get_model() == WS_MODEL_PCV2) {
+			// PCv2 -> WS mapping
+			// WS:   ....yyyyxxxxbas.
+			// PCv2: ....pc1Cre1vud1l
+			// remapped:
+			//       ...C...vldrupce.
+			keys =
+				  ((keys & 0x0800) >>  8) /*p*/
+				| ((keys & 0x0400) >>  8) /*c*/
+				| ((keys & 0x0100) <<  4) /*C*/
+				| ((keys & 0x0080) >>  2) /*r*/
+				| ((keys & 0x0040) >>  5) /*e*/
+				| ((keys & 0x0010) <<  4) /*v*/
+				| ((keys & 0x0008) <<  1) /*u*/
+				| ((keys & 0x0004) <<  4) /*d*/
+				| ((keys & 0x0001) <<  7);/*l*/
+		} else if (!bitmap_rotation) {
+			// WS vertical -> horizontal mapping
+			// WS:   ....yyyyxxxxbas.
+			// remapped:
+			//       .xx...bayyyyxxs.
+			keys =
+				  ((keys & 0x0E00) >> 5)
+				| ((keys & 0x0100) >> 1)
+				| ((keys & 0x0002))
+				| ((keys & 0x000C) << 6)
+				| ((keys & 0x00C0) >> 4)
+				| ((keys & 0x0030) << 9);
+		}
 	}
 	input_keys |= keys;
 	input_keys_repressed |= (keys & input_keys_released);
@@ -97,7 +101,7 @@ void input_reset(void) {
 	ia16_enable_irq();
 }
 
-static uint8_t input_vbls_next[11];
+static uint8_t input_vbls_next[KEY_BIT_COUNT];
 
 void input_update(void) {
 	uint16_t keys_pressed;
@@ -111,11 +115,11 @@ void input_update(void) {
 	ia16_enable_irq();
 
 	input_pressed = 0;
-	uint16_t input_mask = 2;
-	for (uint8_t i = 0; i < 11; i++, input_mask <<= 1) {
+	uint16_t input_mask = (1 << KEY_BIT_MIN);
+	for (uint8_t i = 0; i < KEY_BIT_COUNT; i++, input_mask <<= 1) {
 		if (keys_pressed & input_mask) {
 			if (keys_repressed & input_mask) {
-				goto KeyRepressed;
+				goto input_update_repressed;
 			} else if (input_held & input_mask) {
 				if (keys_released & input_mask) {
 					input_held &= ~input_mask;
@@ -127,7 +131,7 @@ void input_update(void) {
 				}
 			} else {
 				if (!(keys_released & input_mask)) {
-KeyRepressed:
+input_update_repressed:
 					input_pressed |= input_mask;
 					input_held |= input_mask;
 					input_vbls_next[i] = vbl_ticks + settings.joy_repeat_first_ticks;

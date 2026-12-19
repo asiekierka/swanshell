@@ -15,7 +15,6 @@
  * with swanshell. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <nile/fpga.h>
 #include <nilefs/ff.h>
 #include <wonderful.h>
 #include <ws.h>
@@ -51,7 +50,7 @@ void __far vblank_int_handler(void) {
 	ws_int_ack(WS_INT_ACK_VBLANK);
 	ia16_enable_irq();
 	vbl_ticks++;
-	vblank_input_update();
+	input_vblank_handler();
 }
 
 void signal_display_orientation(uint8_t orientation) {
