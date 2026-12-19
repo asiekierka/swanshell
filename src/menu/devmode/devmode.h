@@ -21,5 +21,6 @@
 #include <wonderful.h>
 
 int16_t devmode_export_settings_tree_md(void);
+void devmode_benchmark_bitmapfont(void);
 
-#endif /* THEME_H_ */
+#endif /* DEVMODE_H_ */

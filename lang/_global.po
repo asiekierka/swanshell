@@ -103,3 +103,6 @@ msgstr "Developer features"
 
 msgid "DEVMODE_EXPORT_SETTINGS_TREE_MD"
 msgstr "Export settings tree to Markdown"
+
+msgid "DEVMODE_BENCHMARK_BITMAPFONT"
+msgstr "Benchmark bitmap fonts"

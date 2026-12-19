@@ -39,6 +39,11 @@ extern const uint8_t __far util_hex_chars[16];
     __hbl_buf[80] = 0; \
     nile_mcu_native_cdc_write_string(__hbl_buf); \
 }
+#define HBL_PROFILE_END_READ(value) { \
+    uint16_t __hbl_time = ws_timer_hblank_get_counter(); \
+    ws_timer_hblank_disable(); \
+    value = __hbl_time ^ 0xFFFF; \
+}
 
 /**
  * Return the approximate number of free RAM bytes.

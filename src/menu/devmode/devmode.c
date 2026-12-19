@@ -26,6 +26,19 @@
 #include "ui/ui_dialog.h"
 #define NO_HELP 0
 
+void devmode_benchmark_bitmapfont_action(const setting_t __far *set) {
+	devmode_benchmark_bitmapfont();
+}
+
+static const setting_t __far setting_devmode_benchmark_bitmapfont = {
+    NULL,
+    LK_DEVMODE_BENCHMARK_BITMAPFONT,
+    NO_HELP,
+    SETTING_TYPE_ACTION,
+    0,
+    devmode_benchmark_bitmapfont_action
+};
+
 void devmode_export_settings_tree_md_action(const setting_t __far *set) {
 	ui_dialog_error_check(devmode_export_settings_tree_md(), NULL, 0);
 }
@@ -45,8 +58,9 @@ const setting_category_t __far settings_devmode = {
     LK_SETTINGS_DEVMODE,
     NO_HELP,
     &settings_sys_advanced,
-    1,
+    2,
     {
+    	&setting_devmode_benchmark_bitmapfont,
     	&setting_devmode_export_settings_tree_md
     }
 };
