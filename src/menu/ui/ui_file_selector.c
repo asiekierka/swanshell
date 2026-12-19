@@ -125,7 +125,7 @@ int16_t ui_file_selector_scan_directory(const char *path, filinfo_predicate_t pr
     outportw(WS_CART_EXTBANK_RAM_PORT, FILE_SELECTOR_INDEX_BANK);
     for (int i = 0; i < file_count; i++)
         FILE_SELECTOR_INDEXES[i] = i;
-    ui_file_selector_qsort(file_count, compare_filenames, (void*) settings.file_sort);
+    ui_file_selector_qsort(file_count, compare_filenames, (void*) ((uintptr_t) settings.file_sort));
 
     *count = file_count;
     return FR_OK;

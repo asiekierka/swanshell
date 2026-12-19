@@ -104,6 +104,8 @@ int bmp_rotate_cw_8bpp(uint16_t src_width, uint16_t src_height, uint16_t pitch, 
     } else {
         return ERR_FILE_FORMAT_INVALID;
     }
+
+    return FR_OK;
 }
 
 int bmp_convert_data(uint16_t width, uint16_t height, uint16_t pitch, uint16_t bpp, void *dest, const void __far *src, uint16_t flags) {

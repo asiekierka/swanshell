@@ -83,13 +83,16 @@ int ui_bmpview(const char *path) {
 		    	if (bmp->width <= WS_DISPLAY_HEIGHT_PIXELS && bmp->height <= WS_DISPLAY_WIDTH_PIXELS) {
 		     		// this bitmap needs rotation
 					ws_bank_ram_set(1);
-					bmp_rotate_cw_8bpp(bmp->width, bmp->height, pitch, bpp, WS_SRAM_MEM, data);
+					result = bmp_rotate_cw_8bpp(bmp->width, bmp->height, pitch, bpp, WS_SRAM_MEM, data);
+					if (result != FR_OK) { return result; }
 					width = bmp->height;
 					height = bmp->width;
 					pitch = bmp->height;
 					bpp = 8;
 					data = WS_SRAM_MEM;
-		     	}
+		     	} else {
+					return ERR_FILE_FORMAT_INVALID;
+				}
 		    }
 
 		    uint16_t bmp_loader_flags = 0;
