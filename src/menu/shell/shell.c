@@ -70,6 +70,7 @@ DEFINE_STRING_LOCAL(s_pwd, "pwd");
 DEFINE_STRING_LOCAL(s_reboot, "reboot");
 DEFINE_STRING_LOCAL(s_rm, "rm");
 DEFINE_STRING_LOCAL(s_rmdir, "rmdir");
+DEFINE_STRING_LOCAL(s_stty, "stty");
 DEFINE_STRING_LOCAL(s_upload, "upload");
 DEFINE_STRING_LOCAL(s_ls_size, "%10ld ");
 DEFINE_STRING_LOCAL(s_ls_date, "%04d-%02d-%02d %02d:%02d ");
@@ -99,6 +100,7 @@ DEFINE_STRING_LOCAL(s_help_output,
 "reboot           \tSoft reboot cartridge\n"
 "rm <path>        \tRemove file at path\n"
 "rmdir <path>     \tRemove directory at path\n"
+"stty [-]echo     \tEnable/disable echo\n"
 "upload <path>    \tUpload file to storage card via XMODEM\n"
 );
 
@@ -399,6 +401,25 @@ NOINLINE static void shell_rm(const char *path) {
     shell_task_yield(SHELL_RET_REFRESH_UI);
 }
 
+NOINLINE static void shell_stty(char *arg) {
+	while ((arg = shell_token_next(arg))) {
+		shell_token_lower(arg);
+
+		uint16_t flag = 0;
+		bool invert = false;
+		if (*arg == '+') { arg++; }
+		else if (*arg == '-') { invert = true; arg++; }
+		if (!strcmp(arg, s_echo)) {
+			flag = SHELL_FLAG_INTERACTIVE;
+		}
+		if (invert) {
+			shell_flags &= ~flag;
+		} else {
+			shell_flags |= flag;
+		}
+	}
+}
+
 static inline bool shell_usb_active(void) {
     if (!mcu_is_native_mode()) return false;
     if (cart_status.version < CART_FW_VERSION_1_1_0) return true;
@@ -536,6 +557,8 @@ NOINLINE static void shell_run_command(void) {
             shell_date_get();
         }
         nile_spi_set_timeout(old_timeout);
+    } else if (!strcmp_const(shell_line, s_stty)) {
+    	shell_stty(arg);
     } else {
         nile_mcu_native_cdc_write_string_const(s_unknown_command);
     }

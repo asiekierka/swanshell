@@ -5,13 +5,14 @@ weight: 100
 
 ## swanshell DEV
 
-- Added: BMP, VGM and WAV files can now be opened from the USB shell.
+- Added: BMP, VGM and WAV files can now be opened from the remote shell.
 - Added: The BMP loader now supports automatically rotating 144x224 images
   to display them vertically.
+- Added: The `stty echo` command to the remote shell.
 - Changed: Updated translations: Italian (mariovirgili).
 - Fixed: Crash caused by newlines in translated dialog descriptions.
 - Fixed: EEPROM game loads not returning to their directory on next boot.
-- Fixed: Launching .fx files from the USB shell from a non-current directory
+- Fixed: Launching .fx files from the remote shell from a non-current directory
   path now works correctly.
 
 ## swanshell 1.3.1 (13th December 2026)
