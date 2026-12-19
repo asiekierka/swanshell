@@ -37,6 +37,8 @@
 #include "util/util.h"
 #include "ui_about.h"
 
+#pragma GCC optimize "-Os"
+
 static const char __far s_name_version[] = "%s " VERSION;
 
 void ui_about(void) {
@@ -175,7 +177,6 @@ static int print_usb_status(char *buf, int text_x, int text_y) {
 
     return text_x;
 }
-
 
 void ui_about_cartridge(void) {
     char buf[129];

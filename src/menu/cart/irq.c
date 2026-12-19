@@ -27,6 +27,7 @@
 #include <nilefs.h>
 #include <ws.h>
 
+__attribute__((optimize("-Os")))
 static void cart_tf_removed_handler(void) {
     ui_popup_dialog_config_t dialog = {0};
 

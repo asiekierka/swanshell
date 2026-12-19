@@ -36,6 +36,8 @@
 
 #define PROGRESS_DIALOG_SHIFT 4
 
+#pragma GCC optimize "-Os"
+
 static int16_t find_target_filename(
     const ww_hash_entry_t __far *hash,
     FIL *fp,
