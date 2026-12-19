@@ -178,12 +178,12 @@ void __far *theme_get_pointer(uint16_t feature, uint16_t segment) {
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, theme_bank, {
         theme_header_t __far* header = ((theme_header_t __far*) MK_FP(segment, 0));
         uint16_t size = 512;
+        if (header->features & THEME_FEATURE_WALLPAPER_SHARED && (feature & 7)) {
+        	return MK_FP(segment, size);
+        }
         if (header->features & THEME_FEATURE_WALLPAPER_HORIZONTAL) {
             if (feature == THEME_FEATURE_WALLPAPER_HORIZONTAL) return MK_FP(segment, size);
-            // catch VERTICAL + SHARED
-            if ((header->features & 6) != 6) {
-                size += 16384;
-            }
+            size += 16384;
         }
         if (header->features & THEME_FEATURE_WALLPAPER_VERTICAL) {
             if (feature == THEME_FEATURE_WALLPAPER_VERTICAL) return MK_FP(segment, size);
@@ -197,8 +197,11 @@ uint16_t theme_calculate_filesize(void) {
     ws_bank_with_rom0(theme_bank, {
         theme_header_t __far* header = THEME_MEM_HEADER(WS_ROM0_SEGMENT);
         uint16_t size = 512;
-        if (header->features & THEME_FEATURE_WALLPAPER_HORIZONTAL) size += 16384;
-        if (header->features & THEME_FEATURE_WALLPAPER_VERTICAL) size += 16384;
+        if (header->features & THEME_FEATURE_WALLPAPER_SHARED) { size += 16384; }
+        else {
+        	if (header->features & THEME_FEATURE_WALLPAPER_HORIZONTAL) size += 16384;
+        	if (header->features & THEME_FEATURE_WALLPAPER_VERTICAL) size += 16384;
+        }
         return size;
     });
 }

@@ -324,8 +324,8 @@ rescan_directory:
                 goto rescan_directory;
             } else {
                 ui_selector_clear_selection(&config);
-                const char *ext = strbuf + fno->extension_loc;
-                if (!strcasecmp(ext, s_file_ext_bfb)) {
+                const char *ext = FILE_SELECTOR_ENTRY_HAS_EXTENSION(fno) ? strbuf + fno->extension_loc : NULL;
+                if (ext && !strcasecmp(ext, s_file_ext_bfb)) {
                     ui_selector_clear_selection(&config);
                     int option = ui_file_selector_actions_bfb();
                     if (option == 0) {
