@@ -9,6 +9,7 @@ weight: 100
 - Added: The BMP loader now supports automatically rotating 144x224 images
   to display them vertically.
 - Changed: Updated translations: Italian (mariovirgili).
+- Fixed: Crash caused by newlines in translated dialog descriptions.
 - Fixed: EEPROM game loads not returning to their directory on next boot.
 - Fixed: Launching .fx files from the USB shell from a non-current directory
   path now works correctly.

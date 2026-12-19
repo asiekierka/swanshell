@@ -167,7 +167,11 @@ void bitmapfont_get_string_box(const char __far* str, uint16_t *width, uint16_t 
 /**
  * Center the text in the string box.
  */
-#define BITMAPFONT_BOX_CENTERED 0x0001
+#define BITMAPFONT_BOX_ALIGN_CENTER 0x0001
+/**
+ * Right-align the text in the string box.
+ */
+#define BITMAPFONT_BOX_ALIGN_RIGHT 0x0002
 
 /**
  * Calculate the width and height of a box required to hold a string.
@@ -178,7 +182,7 @@ void bitmapfont_get_string_box(const char __far* str, uint16_t *width, uint16_t 
  * @param str UTF-8 string to draw.
  * @param width Box width.
  * @param linegap Additional vertical gap between lines, in pixels.
- * @param flags BITMAPFONT_BOX_CENTERED.
+ * @param flags BITMAPFONT_BOX_ALIGN_CENTER.
  */
 uint16_t bitmapfont_draw_string_box(const bitmap_t *bitmap, uint16_t xofs, uint16_t yofs, const char __far* str, uint16_t width, int linegap, uint16_t flags);
 

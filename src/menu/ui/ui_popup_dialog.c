@@ -182,7 +182,7 @@ void ui_popup_dialog_draw(ui_popup_dialog_config_t *config) {
         bitmapfont_draw_string_box(&ui_bitmap,
             UI_CENTERED_IN_BOX(config->x, config->width, title_box_width),
             inner_y + inner_height,
-            config->title, title_box_width, 0, BITMAPFONT_BOX_CENTERED);
+            config->title, title_box_width, 0, BITMAPFONT_BOX_ALIGN_CENTER);
         APPEND_INCLUDING_GAP(inner_height, title_box_height);
         inner_height -= 2;
     }
