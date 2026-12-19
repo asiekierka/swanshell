@@ -8,7 +8,7 @@ weight: 100
 - Added: BMP, VGM and WAV files can now be opened from the remote shell.
 - Added: The BMP loader now supports automatically rotating 144x224 images
   to display them vertically.
-- Added: The `stty echo` command to the remote shell.
+- Added: The `ls -p` flag and `stty echo` command to the remote shell.
 - Changed: Updated translations: Italian (mariovirgili).
 - Fixed: Crash caused by newlines in translated dialog descriptions.
 - Fixed: EEPROM game loads not returning to their directory on next boot.

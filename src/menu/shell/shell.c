@@ -52,6 +52,7 @@ uint8_t shell_line_pos;
 uint8_t shell_flags = SHELL_FLAG_NOT_INITIALIZED;
 
 DEFINE_STRING_LOCAL(s_line_too_long, "\r\nLine too long");
+DEFINE_STRING_LOCAL(s_slash, "/");
 DEFINE_STRING_LOCAL(s_new_line, "\r\n");
 DEFINE_STRING_LOCAL(s_new_prompt, "\r\n> ");
 DEFINE_STRING_LOCAL(s_dot_local, ".");
@@ -326,6 +327,7 @@ NOINLINE static void shell_ls(char *arg) {
     char *path = NULL;
     bool flag_size = false;
     bool flag_date = false;
+    bool flag_slash = false;
     char buf[20];
     bool parsing_flags = true;
 
@@ -335,11 +337,16 @@ NOINLINE static void shell_ls(char *arg) {
             if (arg[1] == '-' && arg[2] == 0) {
                 parsing_flags = false;
             } else {
-                char *c = arg + 1;
-                while (*c) {
-                    switch ((*c)++) {
-                        case 'l': flag_size = true; flag_date = true; break;
-                        case 's': flag_size = true; break;
+                char *flags = arg + 1;
+                char flag;
+                while ((flag = (*(flags++)))) {
+                    switch (flag) {
+                        case 'l': case 'g': case 'n': case 'o':
+                        	flag_size = true; flag_date = true; break;
+                        case 'p':
+                        	flag_slash = true; break;
+                        case 's':
+                        	flag_size = true; break;
                     }
                 }
             }
@@ -383,6 +390,9 @@ NOINLINE static void shell_ls(char *arg) {
                 nile_mcu_native_cdc_write_string(buf);
             }
             nile_mcu_native_cdc_write_string(fno.fname);
+            if (flag_slash && (fno.fattrib & AM_DIR)) {
+            	nile_mcu_native_cdc_write_string_const(s_slash);
+            }
             nile_mcu_native_cdc_write_string_const(s_new_line);
     	}
 
