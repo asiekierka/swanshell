@@ -30,6 +30,8 @@
 extern uint8_t bitmap_rotation;
 extern uint8_t screen_width, screen_height;
 
+// #define BITMAP_SUPPORT_1BPP
+
 // Expected layout (tile order ABCDEFGH):
 //
 // AE ; width = 2
@@ -57,6 +59,12 @@ typedef struct {
         (bpp) == 1 ? 4 : 3, \
         (bpp), (width), (height), (start) \
     })
+
+#ifdef BITMAP_SUPPORT_1BPP
+#define BITMAP_GET_X_SHIFT(bitmap) ((bitmap)->x_shift)
+#else
+#define BITMAP_GET_X_SHIFT(bitmap) (3)
+#endif
 
 #define BITMAP_COLOR_MODE_STORE    0x000
 #define BITMAP_COLOR_MODE_XOR      0x100

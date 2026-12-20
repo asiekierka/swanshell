@@ -20,7 +20,7 @@
 
 #include "bitmap.h"
 
-#define BITMAP_AT(bitmap, x, y) (((uint8_t*) (bitmap)->start) + ((y) * (bitmap)->y_pitch) + (((x) >> (bitmap)->x_shift) * (bitmap)->x_pitch))
+#define BITMAP_AT(bitmap, x, y) (((uint8_t*) (bitmap)->start) + ((y) * (bitmap)->y_pitch) + (((x) >> BITMAP_GET_X_SHIFT(bitmap)) * (bitmap)->x_pitch))
 
 #define BITMAP_DO_ROTATE_XYWH(x,y,width,height) \
     if (!bitmap_rotation) { \

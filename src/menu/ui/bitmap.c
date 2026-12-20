@@ -17,8 +17,6 @@
 
 #include <string.h>
 #include <ws.h>
-#include <ws/display.h>
-#include <ws/system.h>
 #include <wsx/utf8.h>
 #include "bitmap_internal.h"
 #include "config.h"
@@ -82,9 +80,13 @@ void bitmap_vline(bitmap_t *bitmap, uint16_t x, uint16_t y, uint16_t length, uin
         return;
     }
 
+    uint16_t row_mul = 0x101;
+#ifdef BITMAP_SUPPORT_1BPP
     if (bitmap->bpp == 1) {
         color = BITMAP_COLOR_2BPP(color ? 3 : 0);
+        row_mul = 0x1;
     }
+#endif
 
     uint8_t *tile = BITMAP_AT(bitmap, x, y);
     uint16_t color0 = color_mask[color & 3];
@@ -93,7 +95,7 @@ void bitmap_vline(bitmap_t *bitmap, uint16_t x, uint16_t y, uint16_t length, uin
     uint16_t cmask1 = color_mask[(color >> 6) & 3];
     uint16_t cxor = (color & 0x100) ? 0xFFFF : 0x0000;
 
-    uint16_t mask = (bitmap->bpp == 1 ? 0x1 : 0x101) << ((x & 7) ^ 7);
+    uint16_t mask = row_mul << ((x & 7) ^ 7);
     __bitmap_bitop_row_c(cxor, color0, length, cmask0 & mask, bitmap, tile);
     if (bitmap->bpp == 4 && cmask1)
         __bitmap_bitop_row_c(cxor, color1, length, cmask1 & mask, bitmap, tile + 2);
@@ -114,11 +116,15 @@ void bitmap_rect_draw(bitmap_t *bitmap, uint16_t x, uint16_t y, uint16_t width, 
 void bitmap_rect_fill(bitmap_t *bitmap, uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint16_t color) {
     BITMAP_DO_ROTATE_XYWH(x, y, width, height);
 
+    uint16_t row_mul = 0x101;
+#ifdef BITMAP_SUPPORT_1BPP
     if (bitmap->bpp == 1) {
         color = BITMAP_COLOR_2BPP(color ? 3 : 0);
+        row_mul = 0x1;
     }
+#endif
 
-    uint8_t row_width = 1 << bitmap->x_shift;
+    uint8_t row_width = 1 << BITMAP_GET_X_SHIFT(bitmap);
     uint8_t row_mask = row_width - 1;
     uint8_t *tile = BITMAP_AT(bitmap, x, y);
     uint16_t color0 = color_mask[color & 3];
@@ -126,7 +132,6 @@ void bitmap_rect_fill(bitmap_t *bitmap, uint16_t x, uint16_t y, uint16_t width, 
     uint16_t color1 = color_mask[(color >> 2) & 3];
     uint16_t cmask1 = color_mask[(color >> 6) & 3];
     uint16_t cxor = (color & 0x100) ? 0xFFFF : 0x0000;
-    uint16_t row_mul = bitmap->bpp == 1 ? 0x1 : 0x101;
 
     bitmap->current_pitch = bitmap->y_pitch;
 
