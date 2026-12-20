@@ -103,9 +103,42 @@ void factory_reset(void) {
     nile_soft_reset();
 }
 
-void main(void) {
-	ia16_disable_irq();
+static void initial_setup(void) {
+	ui_popup_dialog_config_t cfg = {0};
+	cfg.title = lang_keys_en[LK_DIALOG_SETTINGS_CREATING_NEW];
+	ui_popup_dialog_draw(&cfg);
+	ui_show();
+	ws_delay_ms(500);
+	settings.language = SETTINGS_LANG_EN;
+	settings.language = ui_settings_selector(&setting_language, settings.language);
+	settings_language_update();
+	ui_layout_clear(0);
+	settings_save();
+}
 
+static void show_mcu_init_error(int16_t result) {
+	ui_popup_dialog_config_t dlg = {0};
+	char error_name_buffer[ERROR_TO_POINTER_BUFFER_SIZE];
+
+	dlg.title = error_to_pointer(result, error_name_buffer, sizeof(error_name_buffer));
+	dlg.description = lang_keys[LK_PROMPT_FUNCTIONALITY_UNAVAILABLE];
+	dlg.buttons[0] = LK_OK;
+
+	ui_popup_dialog_draw(&dlg);
+	ui_show();
+
+	ui_popup_dialog_action(&dlg, 0);
+}
+
+static void draw_startup_logo(void) {
+	const char __far *title = lang_keys[LK_NAME];
+	bitmapfont_draw_string(&ui_bitmap,
+		(screen_width - bitmapfont_get_string_width(title, 255)) >> 1,
+		(screen_height - 16) >> 1,
+		title, 255);
+}
+
+void init(void) {
 	bool is_safe_mode = (inportb(IO_NILE_SPI_CNT+1) & (NILE_SPI_CLOCK_CART >> 8)) != 0;
 
 	settings_reset();
@@ -119,13 +152,7 @@ void main(void) {
 	ui_init();
 	ui_layout_clear(0);
 
-	{
-		const char __far *title = lang_keys[LK_NAME];
-		bitmapfont_draw_string(&ui_bitmap,
-			(screen_width - bitmapfont_get_string_width(title, 255)) >> 1,
-			(screen_height - 16) >> 1,
-			title, 255);
-	}
+	draw_startup_logo();
 	ui_show();
 
 	fs_init();
@@ -140,33 +167,14 @@ void main(void) {
 			ui_dialog_error_check(mcu_reset_result, lang_keys[LK_ERROR_TITLE_MCU_INIT], 0);
 		}
 		if (result) {
-			ui_popup_dialog_config_t dlg = {0};
-			char error_name_buffer[ERROR_TO_POINTER_BUFFER_SIZE];
-
-			dlg.title = error_to_pointer(result, error_name_buffer, sizeof(error_name_buffer));
-			dlg.description = lang_keys[LK_PROMPT_FUNCTIONALITY_UNAVAILABLE];
-			dlg.buttons[0] = LK_OK;
-
-			ui_popup_dialog_draw(&dlg);
-			ui_show();
-
-			ui_popup_dialog_action(&dlg, 0);
+			show_mcu_init_error(result);
 		}
 	}
 
 	{
 	    int16_t result = settings_load();
 		if (result == FR_NO_FILE || result == FR_NO_PATH) {
-			ui_popup_dialog_config_t cfg = {0};
-			cfg.title = lang_keys_en[LK_DIALOG_SETTINGS_CREATING_NEW];
-			ui_popup_dialog_draw(&cfg);
-			ui_show();
-			ws_delay_ms(500);
-			settings.language = SETTINGS_LANG_EN;
-			settings.language = ui_settings_selector(&setting_language, settings.language);
-			settings_language_update();
-			ui_layout_clear(0);
-			settings_save();
+			initial_setup();
 		} else {
 			ui_dialog_error_check(result, lang_keys[LK_ERROR_TITLE_SETTINGS_LOAD], 0);
 		}
@@ -182,6 +190,12 @@ void main(void) {
 	ui_dialog_error_check(launch_backup_save_data(), lang_keys[LK_ERROR_TITLE_SAVE_STORE], 0);
 
 	shell_init();
+}
+
+void main(void) {
+	ia16_disable_irq();
+
+	init();
 
 	// Run ui_show() again to intiialize wallpaper
 	ui_layout_bars_init();
