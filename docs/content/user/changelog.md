@@ -3,7 +3,7 @@ title: 'Changelog'
 weight: 100
 ---
 
-## swanshell DEV
+## swanshell 1.3.2 (20th December 2026)
 
 - Added: BMP, VGM and WAV files can now be opened from the remote shell.
 - Added: The BMP loader now supports automatically rotating 144x224 images
