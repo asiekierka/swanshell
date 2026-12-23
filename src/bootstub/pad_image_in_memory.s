@@ -46,9 +46,13 @@ pad_image_in_memory:
     mov ax, bp
     out WS_CART_EXTBANK_RAM_PORT, ax
 
+	// Call progress_tick() (clobbers AX-DX, assumes SS == DS)
     push ss
     pop ds
+    push dx
     IA16_CALL progress_tick
+    pop dx
+
     push 0x2000
     pop ds
 

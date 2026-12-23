@@ -3,6 +3,11 @@ title: 'Changelog'
 weight: 100
 ---
 
+## swnashell DEV
+
+- Fixed: The `launch` shell command not loading non-power-of-two programs
+  correctly.
+
 ## swanshell 1.3.2 (20th December 2026)
 
 - Added: BMP, VGM and WAV files can now be opened from the remote shell.
