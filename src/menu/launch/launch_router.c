@@ -2,6 +2,7 @@
 #include <string.h>
 #include <wonderful.h>
 #include <nilefs.h>
+#include "bootstub.h"
 #include "cart/mcu.h"
 #include "cart/status.h"
 #include "lang.h"
@@ -44,7 +45,7 @@ int16_t launch_router_file(launch_router_context_t *ctx) {
     if (ext != NULL) {
         if (!strcasecmp(ext, s_file_ext_ws) || !strcasecmp(ext, s_file_ext_wsc) || !strcasecmp(ext, s_file_ext_pc2)) {
             launch_rom_metadata_t meta;
-            int16_t result = launch_get_rom_metadata(path, &meta);
+            int16_t result = launch_get_rom_metadata(path, &meta, &bootstub_data->prog);
             if (result == FR_OK) {
                 result = launch_restore_save_data(path, &meta);
                 if (result == ERR_MCU_COMM_FAILED) {
@@ -72,10 +73,7 @@ int16_t launch_router_file(launch_router_context_t *ctx) {
                     }
                 }
                 if (result == FR_OK) {
-                    result = launch_set_bootstub_file_entry(path, &bootstub_data->prog);
-                    if (result == FR_OK) {
-                        result = launch_rom_via_bootstub(&meta);
-                    }
+                    result = launch_rom_via_bootstub(&meta);
                 }
             }
 

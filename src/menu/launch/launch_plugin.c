@@ -49,15 +49,11 @@ int16_t launch_plugin_via_ipc(const char __far *plugin_path, const char *filenam
     // Load plugin as ROM
     strcpy(filepath, plugin_path);
     launch_rom_metadata_t meta;
-    result = launch_get_rom_metadata(filepath, &meta);
+    result = launch_get_rom_metadata(filepath, &meta, &bootstub_data->prog);
     if (result == FR_OK) {
         meta.rom_banks = CONFIG_MAX_ROM_BANKS;
-
-        result = launch_set_bootstub_file_entry(filepath, &bootstub_data->prog);
-        if (result == FR_OK) {
-            bootstub_data->prog_patches |= BOOTSTUB_PROG_PATCH_IPC_RESERVED;
-            result = launch_rom_via_bootstub(&meta);
-        }
+        bootstub_data->prog_patches |= BOOTSTUB_PROG_PATCH_IPC_RESERVED;
+        result = launch_rom_via_bootstub(&meta);
     }
     return result;
 }

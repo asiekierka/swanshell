@@ -169,7 +169,18 @@ bool launch_is_battery_required(launch_rom_metadata_t *meta) {
     return false;
 }
 
-int16_t launch_get_rom_metadata(const char *path, launch_rom_metadata_t *meta) {
+int16_t launch_set_bootstub_file_entry(const char *path, bootstub_file_entry_t *entry) {
+    FILINFO fp;
+    int16_t result = f_stat(path, &fp);
+    if (result != FR_OK) {
+        return result;
+    }
+    entry->cluster = fp.fclust;
+    entry->size = fp.fsize;
+    return FR_OK;
+}
+
+int16_t launch_get_rom_metadata(const char *path, launch_rom_metadata_t *meta, bootstub_file_entry_t *entry) {
     uint8_t tmp[5];
     unsigned int br;
 
@@ -179,6 +190,10 @@ int16_t launch_get_rom_metadata(const char *path, launch_rom_metadata_t *meta) {
         return result;
 
     meta->id = f.obj.sclust;
+    if (entry) {
+    	entry->cluster = f.obj.sclust;
+    	entry->size = f_size(&f);
+    }
 
     uint32_t size = f_size(&f);
     if (size < 16) {
@@ -828,17 +843,6 @@ bool launch_ui_handle_mcu_comm_error(launch_rom_metadata_t *meta) {
     } else {
         return false;
     }
-}
-
-int16_t launch_set_bootstub_file_entry(const char *path, bootstub_file_entry_t *entry) {
-    FILINFO fp;
-    int16_t result = f_stat(path, &fp);
-    if (result != FR_OK) {
-        return result;
-    }
-    entry->cluster = fp.fclust;
-    entry->size = fp.fsize;
-    return FR_OK;
 }
 
 __attribute__((noreturn))

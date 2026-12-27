@@ -63,9 +63,12 @@ int16_t launch_get_rom_metadata_psram(launch_rom_metadata_t *meta);
 /**
  * Fetch cartridge metadata for a cartridge image stored in a file.
  *
+ * @param path Path to cartridge image file.
+ * @param meta Pointer to ROM metadata result.
+ * @param entry Optional pointer to bootstub entry - stores FAT starting cluster information.
  * @return Error code, or 0 on success.
  */
-int16_t launch_get_rom_metadata(const char *path, launch_rom_metadata_t *meta);
+int16_t launch_get_rom_metadata(const char *path, launch_rom_metadata_t *meta, bootstub_file_entry_t *entry);
 /**
  * Backup save data (cartridge -> TF storage card).
  *
