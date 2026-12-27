@@ -1,0 +1,42 @@
+/**
+ * Copyright (c) 2026 Adrian Siekierka
+ *
+ * swanshell is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by the Free
+ * Software Foundation, either version 3 of the License, or (at your option)
+ * any later version.
+ *
+ * swanshell is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with swanshell. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef UTIL_WAV_H_
+#define UTIL_WAV_H_
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <wonderful.h>
+
+#define RIFF_CHUNK_RIFF 0x46464952
+#define RIFF_CHUNK_WAVE 0x45564157
+#define RIFF_CHUNK_fmt  0x20746D66
+#define RIFF_CHUNK_data 0x61746164
+
+#define WAV_FORMAT_PCM 1
+
+typedef struct {
+	uint32_t id;
+	uint32_t size;
+} riff_chunk_header_t;
+
+typedef struct {
+	riff_chunk_header_t chunk;
+	uint32_t format;
+} riff_list_header_t;
+
+#endif /* UTIL_WAV_H_ */

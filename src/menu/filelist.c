@@ -60,3 +60,51 @@ int16_t filelist_open_directory(const char *path, filinfo_predicate_t predicate)
 void filelist_close(void) {
 	FILELIST_COUNT = 0;
 }
+
+uint16_t filelist_count_files(filinfo_predicate_t predicate) {
+	uint16_t file_count = FILELIST_COUNT;
+	uint16_t files_found = 0;
+
+	ws_bank_t prev_ram_bank = ws_bank_ram_get();
+
+	for (uint16_t i = 0; i < file_count; i++) {
+		filelist_entry_t __far* fno = filelist_open_index_unsorted(i);
+  		if (predicate(&fno->fno, FILELIST_ENTRY_GET_EXTENSION_OR_NULL(fno)))
+    		files_found++;
+	}
+
+	ws_bank_ram_set(prev_ram_bank);
+
+	return files_found;
+}
+
+uint16_t filelist_find_adjacent_index(filinfo_predicate_t predicate, uint16_t index, int delta) {
+	uint16_t file_count = FILELIST_COUNT;
+
+	ws_bank_t prev_ram_bank = ws_bank_ram_get();
+
+	for (uint16_t i = 0; i < file_count; i++) {
+		// Advance index
+		if (delta > 0) {
+			if (index >= file_count - delta) {
+				index = 0;
+			} else {
+				index += delta;
+			}
+		} else {
+			if (index < -delta) {
+				index = file_count - 1;
+			} else {
+				index += delta;
+			}
+		}
+
+		filelist_entry_t __far* fno = filelist_open_index_unsorted(index);
+		if (predicate(&fno->fno, FILELIST_ENTRY_GET_EXTENSION_OR_NULL(fno)))
+    		break;
+	}
+
+	ws_bank_ram_set(prev_ram_bank);
+
+	return index;
+}

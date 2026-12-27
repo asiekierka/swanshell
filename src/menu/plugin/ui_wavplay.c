@@ -34,6 +34,7 @@
 #include "../util/input.h"
 #include "../main.h"
 #include "ui/bitmap.h"
+#include "util/wav.h"
 
 #define WAV_BUFFER_SIZE 4096
 #define WAV_BUFFER_SHIFT 12
@@ -42,11 +43,6 @@
 #define WAV_BUFFER_LINEAR1 (WAV_BUFFER_LINEAR0 + WAV_BUFFER_SIZE)
 #define WAV_BUFFER0 MK_FP(WAV_BUFFER_LINEAR0 >> 16, WAV_BUFFER_LINEAR0 & 0xFFFF)
 #define WAV_BUFFER1 MK_FP(WAV_BUFFER_LINEAR1 >> 16, WAV_BUFFER_LINEAR1 & 0xFFFF)
-
-#define RIFF_CHUNK_RIFF 0x46464952
-#define RIFF_CHUNK_WAVE 0x45564157
-#define RIFF_CHUNK_fmt  0x20746D66
-#define RIFF_CHUNK_data 0x61746164
 
 #define POSITION_COUNTER_INCR *((volatile uint32_t*) 0x18)
 #define POSITION_COUNTER *((volatile uint32_t*) 0x1C)
@@ -105,29 +101,29 @@ int ui_wavplay(const char *path) {
     memset(WAV_BUFFER0, 0, WAV_BUFFER_SIZE * 2);
     fmt.channels = 0;
 
-    uint32_t chunk_info[3];
-    if ((result = f_read(&fp, chunk_info, 12, &br)) != FR_OK) {
+    riff_list_header_t chunk_info;
+    if ((result = f_read(&fp, &chunk_info, 12, &br)) != FR_OK) {
         return result;
     }
-    if (chunk_info[0] != RIFF_CHUNK_RIFF || chunk_info[2] != RIFF_CHUNK_WAVE) {
+    if (chunk_info.chunk.id != RIFF_CHUNK_RIFF || chunk_info.format != RIFF_CHUNK_WAVE) {
         return ERR_FILE_FORMAT_INVALID;
     }
 
     while (true) {
-        if ((result = f_read(&fp, chunk_info, 8, &br)) != FR_OK) {
+        if ((result = f_read(&fp, &chunk_info, 8, &br)) != FR_OK) {
             f_close(&fp);
             return result;
         }
-        uint32_t remainder = f_tell(&fp) + chunk_info[1];
+        uint32_t remainder = f_tell(&fp) + chunk_info.chunk.size;
 
-        if (chunk_info[0] == RIFF_CHUNK_data) {
+        if (chunk_info.chunk.id == RIFF_CHUNK_data) {
             if (fmt.channels == 0) {
                 // fmt chunk not found
                 f_close(&fp);
                 return ERR_FILE_FORMAT_INVALID;
             }
             break;
-        } else if (chunk_info[0] == RIFF_CHUNK_fmt) {
+        } else if (chunk_info.chunk.id == RIFF_CHUNK_fmt) {
             if ((result = f_read(&fp, &fmt, sizeof(fmt), &br)) != FR_OK) {
                 f_close(&fp);
                 return result;
@@ -140,7 +136,7 @@ int ui_wavplay(const char *path) {
         }
     }
 
-    if (fmt.format != 1) {
+    if (fmt.format != WAV_FORMAT_PCM) {
         f_close(&fp);
         return ERR_FILE_FORMAT_INVALID;
     }
@@ -162,7 +158,7 @@ int ui_wavplay(const char *path) {
     uint8_t bytes_per_sample = (fmt.channels * (fmt.bits_per_sample >> 3));
     uint32_t bytes_per_second = (uint32_t) bytes_per_sample * fmt.sample_rate;
     uint32_t seconds_last = 0;
-    uint32_t seconds_in_song = chunk_info[1] / bytes_per_second;
+    uint32_t seconds_in_song = chunk_info.chunk.size / bytes_per_second;
 
     if (ws_system_is_color_active()) {
         ui_draw_statusbar(NULL);
