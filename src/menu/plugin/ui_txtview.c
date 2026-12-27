@@ -33,6 +33,7 @@
 #include "strings.h"
 #include "ui/bitmap.h"
 #include "util/asset_heap.h"
+#include "util/iconv.h"
 
 typedef enum {
     TXT_ENCODING_UTF8,
@@ -110,34 +111,17 @@ static txt_encoding_t detect_encoding(uint32_t size) {
         return TXT_ENCODING_UNKNOWN;
 }
 
-static uint32_t sjis_decode_next(const char __far** s, uint16_t tbl_bank) {
-    uint8_t ch = *((*s)++);
-    if ((ch >= 0x81 && ch <= 0x9F) || (ch >= 0xE0 && ch <= 0xEF)) {
-        uint8_t chl = *((*s)++);
-        if (chl < 0x40 || chl >= 0xFD) {
-            return '?';
-        }
-        uint16_t ch_index = (chl - 0x40);
-        if (ch >= 0xE0) {
-            ch_index += (ch - 0xE0 + 0x1F) * (0xFD - 0x40);
-        } else {
-            ch_index += (ch - 0x81) * (0xFD - 0x40);
-        }
-        ws_bank_rom1_set(tbl_bank);
-        const uint16_t __far *tbl = MK_FP(0x3000, 0);
-        uint16_t result = tbl[ch_index];
-        // FIXME: missing mapping
-        if (result == 0x2212)
-            return '-';
-        return result;
-    } else if (ch >= 0xA0 && ch < 0xE0) {
-        return 0xFF60 + (ch - 0xA0);
+static int32_t sjis_decode_next(const char __far** s, uint16_t tbl_bank) {
+    int32_t ch = iconv_sjis_to_utf8_next(s, tbl_bank);
+    if (ch == 0x2212) {
+    	// FIXME: missing mapping
+    	return '-';
     } else if (ch == 0x7E) {
-        return 0x203E;
-    } else if (ch < 0x7E) {
-        return ch;
+    	return 0x203E;
+    } else if (ch == -1) {
+    	return '?';
     } else {
-        return '?';
+    	return ch;
     }
 }
 
@@ -172,12 +156,10 @@ int ui_txtview(const char *path) {
         if (free_banks <= 0) {
             return ERR_FILE_TOO_LARGE;
         }
-        strcpy(buf, s_path_tbl_shiftjis);
-        result = f_open(&fp, buf, FA_READ);
-        if (result != FR_OK) return result;
-        result = f_read_rom_banked(&fp, num_banks, f_size(&fp), NULL, NULL);
-        f_close(&fp);
-        if (result != FR_OK) return result;
+        ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, num_banks, {
+	        result = f_read_unbanked(WS_SRAM_MEM, s_path_tbl_shiftjis, 65535, NULL);
+	        if (result != FR_OK) return result;
+        });
     }
 
     ui_draw_statusbar(NULL);

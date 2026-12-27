@@ -22,6 +22,7 @@
 #include <nile.h>
 #include <nilefs.h>
 #include <ws/memory.h>
+#include <wsx/utf8.h>
 #include "cart/mcu.h"
 #include "errors.h"
 #include "lang.h"
@@ -32,6 +33,7 @@
 #include "ui/ui.h"
 #include "ui/ui_popup_dialog.h"
 #include "util/file.h"
+#include "util/iconv.h"
 #include "util/math.h"
 #include "ww/ww.h"
 
@@ -185,6 +187,8 @@ int16_t launch_athena_restore_ram0(char *pathbuf) {
     int16_t result;
     unsigned int bw;
     uint8_t local_buffer[64];
+    char namebuf[17];
+    namebuf[16] = 0;
 
     ws_bank_with_flash_ram(WS_CART_BANK_FLASH_DISABLE, 3, {
         // If OS version is not set, assume ram0 was not initialized
@@ -233,15 +237,45 @@ int16_t launch_athena_restore_ram0(char *pathbuf) {
             ww_fent_t __far* file = ATHENA_RAM0_FILES + i;
             if (file->name[0] == 0 || file->count == -1) continue;
 
-            // TODO: Shift-JIS filename support, file collisions
-            int dc = 0;
-            for (int sc = 0; sc < 16; sc++) {
-                uint8_t c = file->name[sc];
+            memcpy(namebuf, file->name, 16);
+            const char *nameptr = namebuf;
+            char *dc = pathbuf_append;
+#if 0
+            int tbl_bank = -1;
+#endif
+            while (*nameptr) {
+            	// TODO: File collisions (ram0/ can have multiple files with the same Freya name)
+             	// Once that is fixed, the Shift-JIS support below can be finished and uncommented.
+#if 0
+	           	uint32_t c;
+	           	if (*nameptr >= 0x7F) {
+		            if (tbl_bank == -1) {
+						tbl_bank = 0x10;
+						ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, tbl_bank, {
+							int result = f_read_unbanked(WS_SRAM_MEM, s_path_tbl_shiftjis, 65535, NULL);
+							if (result != FR_OK) tbl_bank = -2;
+						});
+	               	}
+					if (tbl_bank == -2) {
+						c = '?';
+						nameptr++;
+					} else {
+						c = iconv_sjis_to_utf8_next(&nameptr, tbl_bank);
+					}
+	            } else {
+	             	c = *(nameptr++);
+	            }
                 if (!c) continue;
-                if (c < 0x20 || c >= 0x7F || c == '*' || c == ':' || c == '<' || c == '>' || c == '|' || c == '"' || c == '?') c = '_';
-                pathbuf_append[dc++] = c;
+                if (c < 0x20 || c == 0x7F || c == '*' || c == ':' || c == '<' || c == '>' || c == '|' || c == '"' || c == '?') c = '_';
+                dc = wsx_utf8_encode_next(dc, c);
+#else
+				uint8_t c = *(nameptr++);
+				if (!c) continue;
+				if (c < 0x20 || c >= 0x7F || c == '*' || c == ':' || c == '<' || c == '>' || c == '|' || c == '"' || c == '?') c = '_';
+				*(dc++) = c;
+#endif
             }
-            pathbuf_append[dc] = 0;
+            *dc = 0;
 
             bool has_custom_info = file->info[0] != 0 && (file->info[16] != 0 || memcmp(file->name, file->info, 16));
             bool needs_ww_header = has_custom_info || file->mode != 6 || file->resource != -1 || file->il != 0;
