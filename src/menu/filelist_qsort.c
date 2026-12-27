@@ -18,7 +18,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <ws.h>
-#include "ui_file_selector.h"
+#include "filelist.h"
 
 // https://github.com/DevSolar/pdclib/blob/master/functions/stdlib/qsort.c
 
@@ -37,11 +37,7 @@
 #define T 7
 
 /* Macros for handling the QSort stack */
-#ifdef __IA16_CALLCVT_NO_ASSUME_SS_DATA
-#define PREPARE_STACK uint16_t stack[STACKSIZE * 2]; uint16_t __seg_ss* stackptr = stack
-#else
-#define PREPARE_STACK uint16_t stack[STACKSIZE * 2]; uint16_t * stackptr = stack
-#endif
+#define PREPARE_STACK uint16_t stack[STACKSIZE * 2]; uint16_t __wf_cstack* stackptr = stack
 #define PUSH( base, limit ) stackptr[0] = FP_OFF(base); stackptr[1] = FP_OFF(limit); stackptr += 2
 #define POP( base, limit ) stackptr -= 2; base = MK_FP(FP_SEG(base), stackptr[0]); limit = MK_FP(FP_SEG(limit), stackptr[1]);
 /* TODO: Stack usage is log2( nmemb ) * 2 (minus what T shaves off the worst case).
@@ -49,16 +45,16 @@
 */
 #define STACKSIZE 12
 
-static int qsort_compare(int (*compar)(const file_selector_entry_t __far*, const file_selector_entry_t __far*, void *), void *userdata, uint16_t i, uint16_t j) {
+static int qsort_compare(int (*compar)(const filelist_entry_t __far*, const filelist_entry_t __far*, void *), void *userdata, uint16_t i, uint16_t j) {
     int result;
-    if (ui_file_selector_fno_direct_same_bank(i, j)) {
-        result = compar(ui_file_selector_open_fno_direct(i), ui_file_selector_open_fno_direct_nobank(j), userdata);
+    if (filelist_is_unsorted_indexes_same_bank(i, j)) {
+        result = compar(filelist_open_index_unsorted(i), filelist_get_index_unsorted_pointer(j), userdata);
     } else {
-        file_selector_entry_t fno_i;
-        memcpy(&fno_i, ui_file_selector_open_fno_direct(i), sizeof(file_selector_entry_t));
-        result = compar(&fno_i, ui_file_selector_open_fno_direct(j), userdata);
+        filelist_entry_t fno_i;
+        memcpy(&fno_i, filelist_open_index_unsorted(i), sizeof(filelist_entry_t));
+        result = compar(&fno_i, filelist_open_index_unsorted(j), userdata);
     }
-    outportw(WS_CART_EXTBANK_RAM_PORT, FILE_SELECTOR_INDEX_BANK);
+    outportw(WS_CART_EXTBANK_RAM_PORT, FILELIST_INDEX_BANK);
     return result;
 }
 
@@ -69,13 +65,14 @@ static inline void memswp(uint16_t __far* i, uint16_t __far* j) {
     *j = a;
 }
 
-void ui_file_selector_qsort(size_t nmemb, int (*compar)(const file_selector_entry_t __far*, const file_selector_entry_t __far*, void *), void *userdata) {
+void filelist_qsort(int (*compar)(const filelist_entry_t __far*, const filelist_entry_t __far*, void *), void *userdata) {
+	size_t nmemb = FILELIST_COUNT;
     uint16_t __far* i;
     uint16_t __far* j;
-    uint16_t __far* base_          = FILE_SELECTOR_INDEXES;
+    uint16_t __far* base_          = FILELIST_INDEXES;
     uint16_t __far* limit          = base_ + nmemb;
     PREPARE_STACK;
-    outportw(WS_CART_EXTBANK_RAM_PORT, FILE_SELECTOR_INDEX_BANK);
+    outportw(WS_CART_EXTBANK_RAM_PORT, FILELIST_INDEX_BANK);
 
     for ( ;; )
     {

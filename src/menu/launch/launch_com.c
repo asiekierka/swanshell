@@ -37,7 +37,7 @@ typedef struct __attribute__((packed)) {
     char argv[127];
 } dos_psp_t;
 
-_Static_assert(sizeof(dos_psp_t) == 256, "Invalid DOS PSP size!");
+_Static_assert(sizeof(dos_psp_t) == 256, "Invalid DOS PSP size");
 
 int16_t launch_com(const char *path) {
     FIL fp;

@@ -27,9 +27,9 @@
 #include "cart/status.h"
 #include "config.h"
 #include "errors.h"
+#include "filelist.h"
 #include "lang_gen.h"
 #include "launch/launch.h"
-#include "launch/launch_athena.h"
 #include "launch/launch_router.h"
 #include "settings.h"
 #include "strings.h"
@@ -45,7 +45,7 @@
 
 #define COMPARE_OR(a, b) (((a) == 0) ? (b) : (a))
 
-static int compare_filenames(const file_selector_entry_t __far* a, const file_selector_entry_t __far* b, void *userdata) {
+static int compare_filenames(const filelist_entry_t __far* a, const filelist_entry_t __far* b, void *userdata) {
     uint16_t mode = (uint16_t) userdata;
     bool a_dir = a->fno.fattrib & AM_DIR;
     bool b_dir = b->fno.fattrib & AM_DIR;
@@ -90,44 +90,11 @@ bool ui_file_selector_default_predicate(const FILINFO __far *fno, const char __f
 }
 
 int16_t ui_file_selector_scan_directory(const char *path, filinfo_predicate_t predicate, uint16_t *count) {
-    DIR dir;
-    uint16_t file_count = 0;
-    *count = 0;
+	int16_t result = filelist_open_directory(path, predicate);
+	*count = FILELIST_COUNT;
+	if (result != FR_OK) return result;
 
-    uint8_t result = f_opendir(&dir, path);
-	if (result != FR_OK)
-		return result;
-	while (true) {
-        file_selector_entry_t __far* fno = ui_file_selector_open_fno_direct(file_count);
-		result = f_readdir(&dir, &fno->fno);
-
-        // Invalid/empty result?
-		if (result != FR_OK) {
-            f_closedir(&dir);
-            return result;
-        }
-		if (fno->fno.fname[0] == 0)
-			break;
-
-  		const char __far* ext_loc = (fno->fno.fattrib & AM_DIR) ? NULL : strrchr(fno->fno.fname, '.');
-  		if (!predicate(&fno->fno, ext_loc))
-            continue;
-
-        // Cache extension location
-        fno->extension_loc = ext_loc == NULL ? 255 : ext_loc - fno->fno.fname;
-
-        file_count++;
-        if (file_count >= FILE_SELECTOR_MAX_FILES)
-            break;
-	}
-	f_closedir(&dir);
-
-    outportw(WS_CART_EXTBANK_RAM_PORT, FILE_SELECTOR_INDEX_BANK);
-    for (int i = 0; i < file_count; i++)
-        FILE_SELECTOR_INDEXES[i] = i;
-    ui_file_selector_qsort(file_count, compare_filenames, (void*) ((uintptr_t) settings.file_sort));
-
-    *count = file_count;
+    filelist_qsort(compare_filenames, (void*) ((uintptr_t) settings.file_sort));
     return FR_OK;
 }
 
@@ -184,7 +151,7 @@ static void ui_file_selector_draw(struct ui_selector_config *config, uint16_t of
     else
         x_offset = config->style == UI_SELECTOR_STYLE_16 ? 16 : 10;
 
-    file_selector_entry_t __far *fno = ui_file_selector_open_fno(offset);
+    filelist_entry_t __far *fno = filelist_open_index(offset);
 
     const char __far *s = fno->fno.fname;
     int max_width = screen_width - x_offset;
@@ -217,8 +184,8 @@ static void ui_file_selector_draw(struct ui_selector_config *config, uint16_t of
         if (x < (screen_width - 6)) {
             bitmapfont_draw_char(&ui_bitmap, x + CONFIG_FONT_CHAR_GAP, y, '/');
         }
-    } else if (FILE_SELECTOR_ENTRY_HAS_EXTENSION(fno)) {
-        icon_idx = ui_file_selector_get_file_icon_idx(FILE_SELECTOR_ENTRY_GET_EXTENSION(fno));
+    } else if (FILELIST_ENTRY_HAS_EXTENSION(fno)) {
+        icon_idx = ui_file_selector_get_file_icon_idx(FILELIST_ENTRY_GET_EXTENSION(fno));
     }
 
     if (!(settings.file_flags & SETTING_FILE_HIDE_ICONS)) {
@@ -314,7 +281,7 @@ rescan_directory:
         if ((keys_pressed & WS_KEY_A) && config.count) {
             path_depth[path_depth_pos] = config.offset;
 
-            file_selector_entry_t __far *fno = ui_file_selector_open_fno(config.offset);
+            filelist_entry_t __far *fno = filelist_open_index(config.offset);
             strncpy(strbuf, fno->fno.fname, sizeof(fno->fno.fname));
             if (fno->fno.fattrib & AM_DIR) {
                 path_depth[++path_depth_pos] = 0;
@@ -324,7 +291,7 @@ rescan_directory:
                 goto rescan_directory;
             } else {
                 ui_selector_clear_selection(&config);
-                const char *ext = FILE_SELECTOR_ENTRY_HAS_EXTENSION(fno) ? strbuf + fno->extension_loc : NULL;
+                const char *ext = FILELIST_ENTRY_HAS_EXTENSION(fno) ? strbuf + fno->extension_loc : NULL;
                 if (ext && !strcasecmp(ext, s_file_ext_bfb)) {
                     ui_selector_clear_selection(&config);
                     int option = ui_file_selector_actions_bfb();
@@ -360,7 +327,7 @@ rescan_directory:
         if ((keys_pressed & WS_KEY_START) && config.count) {
             path_depth[path_depth_pos] = config.offset;
 
-            file_selector_entry_t __far *fno = ui_file_selector_open_fno(config.offset);
+            filelist_entry_t __far *fno = filelist_open_index(config.offset);
 
             ui_selector_clear_selection(&config);
             if (ui_file_selector_options(fno->fno.fname, fno->fno.fattrib)) {

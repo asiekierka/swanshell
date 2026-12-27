@@ -25,3 +25,4 @@
 * File selector
   * Banks 1 .. 6 inclusive store file entries
     * Bank 6 0xF410 .. 0xFFF7 stores file selector indexes
+    * Bank 6 0xFFFE stores file selector result count

@@ -35,6 +35,11 @@ extern uint8_t sector_buffer[CONFIG_MEMLAYOUT_SECTOR_BUFFER_SIZE];
 #define sector_buffer_is_active ws_system_is_color_active
 #endif
 
+/**
+ * File information predicate.
+ * The second argument is optional and points to the file's extension,
+ * '.' inclusive.
+ */
 typedef bool (*filinfo_predicate_t)(const FILINFO __far*, const char __far*);
 
 static inline int16_t f_close_result(FIL *fp, int16_t result) {

@@ -100,7 +100,7 @@ static void ww_bios_os_selector_draw(struct ui_selector_config *config, uint16_t
 
     int16_t offset = get_ui_select_file_offset((uint16_t) config->userdata, ui_offset);
     if (offset >= 0) {
-        file_selector_entry_t __far *fno = ui_file_selector_open_fno((uint16_t) offset);
+        filelist_entry_t __far *fno = filelist_open_index((uint16_t) offset);
 
         // Special handling: FreyaBIOS/FreyaOS file
         if (isdigit(fno->fno.fname[5]) && isdigit(fno->fno.fname[6]) && isdigit(fno->fno.fname[7])) {
@@ -172,7 +172,7 @@ reload_menu:
             int16_t offset = get_ui_select_file_offset(flags, config.offset);
 
             if (offset >= 0) {
-                file_selector_entry_t __far *fno = ui_file_selector_open_fno(offset);
+                filelist_entry_t __far *fno = filelist_open_index(offset);
                 if (strlen(fno->fno.fname) >= buflen - strlen(path) - 1)
                     return false;
                 strcpy(buffer, s_path_fbin);
