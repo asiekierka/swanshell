@@ -12,8 +12,34 @@
 #include "plugin/plugin.h"
 #include "shell/shell.h"
 
-int16_t launch_router_file(char *path, const char *ext, uint16_t flags) {
-    int16_t code = FR_OK;
+int16_t launch_router_psram(launch_router_context_t *ctx) {
+	int16_t result;
+	launch_rom_metadata_t meta;
+
+	bootstub_data->prog.size = ctx->psram.size;
+
+	// Try reading as ROM
+	result = launch_get_rom_metadata_psram(&meta);
+	if (result == FR_OK) {
+	    bootstub_data->prog.cluster = BOOTSTUB_CLUSTER_AT_PSRAM;
+	    result = launch_rom_via_bootstub(&meta);
+	}
+
+	// Try reading as BFB
+	if (bootstub_data->prog.size <= 65536) {
+	    launch_bfb_in_psram();
+	}
+
+	mcu_reset_if_not_native();
+
+	return FR_INT_ERR;
+}
+
+int16_t launch_router_file(launch_router_context_t *ctx) {
+	int16_t code = FR_OK;
+    uint16_t flags = ctx->flags;
+	char *path = ctx->file.path;
+    const char *ext = ctx->file.ext;
 
     if (ext != NULL) {
         if (!strcasecmp(ext, s_file_ext_ws) || !strcasecmp(ext, s_file_ext_wsc) || !strcasecmp(ext, s_file_ext_pc2)) {
@@ -30,7 +56,7 @@ int16_t launch_router_file(char *path, const char *ext, uint16_t flags) {
                         if (launch_ui_handle_mcu_comm_error(&meta))
                             result = FR_OK;
                         else
-                            goto exit_no_launch;
+                            goto router_file_exit_no_launch;
                     }
                 } else {
                     if (launch_is_battery_required(&meta)) {
@@ -40,7 +66,7 @@ int16_t launch_router_file(char *path, const char *ext, uint16_t flags) {
                                 shell_print_newline();
                             } else {
                                 if (!launch_ui_handle_battery_missing_error(&meta))
-                                    goto exit_no_launch;
+                                    goto router_file_exit_no_launch;
                             }
                         }
                     }
@@ -53,7 +79,7 @@ int16_t launch_router_file(char *path, const char *ext, uint16_t flags) {
                 }
             }
 
-exit_no_launch:
+router_file_exit_no_launch:
             mcu_reset_if_not_native();
             return result;
         } else if (!strcasecmp(ext, s_file_ext_fx) || !strcasecmp(ext, s_file_ext_bin)) {
@@ -73,10 +99,10 @@ exit_no_launch:
         } else if (!strcasecmp(ext, s_file_ext_rom)) {
             return launch_plugin_via_ipc(s_path_plugin_uxn, path);
         } else {
-            goto txtview;
+            goto router_file_txtview;
         }
     } else {
-txtview:
+router_file_txtview:
         if (flags & LAUNCH_ROUTER_USE_SERIAL_OUT) {
             return ERR_FILE_NOT_EXECUTABLE;
         } else {
@@ -85,4 +111,12 @@ txtview:
     }
 
     return !code ? LAUNCH_ROUTER_OK_SRAM_UNCHANGED : code;
+}
+
+int16_t launch_router(launch_router_context_t *ctx) {
+    if (ctx->type == LAUNCH_ROUTER_TYPE_PSRAM) {
+    	return launch_router_psram(ctx);
+    } else {
+    	return launch_router_file(ctx);
+    }
 }

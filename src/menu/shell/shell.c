@@ -22,6 +22,7 @@
 #include <string.h>
 #include <ws.h>
 #include "shell.h"
+#include "bootstub.h"
 #include "cart/mcu.h"
 #include "cart/rtc.h"
 #include "cart/status.h"
@@ -183,7 +184,7 @@ NOINLINE static int16_t shell_launch_file(char *path) {
     return code == LAUNCH_ROUTER_OK_SRAM_UNCHANGED ? 0 : code;
 }
 
-NOINLINE static void shell_launch(void) {
+NOINLINE static int16_t shell_launch_xmodem(void) {
     int16_t result = FR_OK;
     uint32_t size = 0;
     if (shell_flags & SHELL_FLAG_INTERACTIVE) {
@@ -191,13 +192,12 @@ NOINLINE static void shell_launch(void) {
     }
     result = xmodem_recv_to_psram(0, &size);
     nile_mcu_native_cdc_write_string_const(s_new_line);
-    if (result == FR_OK) {
-        bootstub_data->prog.size = size;
-        shell_task_yield(SHELL_RET_LAUNCH_IN_PSRAM);
-    }
-    if (result != FR_OK) {
-        shell_print_error(result);
-    }
+    if (result != FR_OK) return result;
+
+    bootstub_data->prog.size = size;
+    shell_task_yield(SHELL_RET_LAUNCH_IN_PSRAM);
+    result = shell_arg_buffer.result;
+    return result == LAUNCH_ROUTER_OK_SRAM_UNCHANGED ? 0 : result;
 }
 
 NOINLINE static void shell_file_callback(void *userdata, uint32_t step, uint32_t max) {
@@ -527,7 +527,7 @@ NOINLINE static void shell_run_command(void) {
         if ((arg = shell_token_next(arg))) {
             shell_print_error(shell_launch_file(arg));
         } else {
-            shell_launch();
+            shell_print_error(shell_launch_xmodem());
         }
     } else if (!strcmp_const(shell_line, s_download)) {
         if (!(arg = shell_token_next(arg))) {
@@ -649,13 +649,22 @@ bool shell_tick(void) {
     switch (task_resume(shell_task)) {
         case SHELL_RET_REFRESH_UI: return true;
         case SHELL_RET_LAUNCH_IN_PSRAM: {
-            launch_in_psram(bootstub_data->prog.size);
-        } return false;
+       		launch_router_context_t ctx;
+        	ctx.type = LAUNCH_ROUTER_TYPE_PSRAM;
+         	ctx.flags = LAUNCH_ROUTER_USE_SERIAL_OUT;
+          	ctx.psram.size = bootstub_data->prog.size;
+            shell_arg_buffer.result = launch_router_psram(&ctx);
+        } return true;
         case SHELL_RET_LAUNCH_ROUTER: {
         	char *path = shell_arg_buffer.path;
 	        const char *ext = (const char*) strrchr(path, '.');
-	        if (ext == NULL) return ERR_FILE_NOT_EXECUTABLE;
-	        shell_arg_buffer.result = launch_router_file(path, ext, 0);
+
+			launch_router_context_t ctx;
+			ctx.type = LAUNCH_ROUTER_TYPE_FILE;
+			ctx.flags = LAUNCH_ROUTER_USE_SERIAL_OUT;
+			ctx.file.path = path;
+			ctx.file.ext = ext;
+	        shell_arg_buffer.result = launch_router_file(&ctx);
         } return true;
         default: return false;
     }

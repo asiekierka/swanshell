@@ -106,11 +106,4 @@ int16_t launch_com(const char *path);
 
 int16_t launch_plugin_via_ipc(const char __far *plugin_path, const char *filename);
 
-/**
- * Launch the program in PSRAM, with some auto-detection.
- *
- * @return Error code. DOes not return on success.
- */
-int16_t launch_in_psram(uint32_t size);
-
 #endif /* LAUNCH_H_ */

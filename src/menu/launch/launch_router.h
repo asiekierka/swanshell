@@ -24,10 +24,29 @@
 #include <wonderful.h>
 
 // Flags
-#define LAUNCH_ROUTER_USE_SERIAL_OUT 0x0001
+#define LAUNCH_ROUTER_USE_SERIAL_OUT 0x01
 
 // Output codes
 #define LAUNCH_ROUTER_OK_SRAM_UNCHANGED 0x7FFF
+
+#define LAUNCH_ROUTER_TYPE_PSRAM 0
+#define LAUNCH_ROUTER_TYPE_FILE 1
+#define LAUNCH_ROUTER_TYPE_FILELIST 2
+
+typedef struct {
+	uint8_t type;
+	uint8_t flags; // LAUNCH_ROUTER_USE_SERIAL_OUT
+	union {
+		struct {
+			char *path; ///< File path.
+			const char *ext; ///< File extension.
+			uint16_t list_index; ///< Index in file list, if type == FILELIST
+		} file;
+		struct {
+			uint32_t size; ///< Size of data in PSRAM, in bytes.
+		} psram;
+	};
+} launch_router_context_t;
 
 /**
  * Route a file open request to the correct tool.
@@ -35,11 +54,12 @@
  * This function may modify SRAM contents - make sure to re-initialize them after running
  * based on the return value.
  *
- * @param path File path.
- * @param ext File extension.
- * @param flags LAUNCH_ROUTER_USE_SERIAL_OUT
+ * @param ctx Request context.
  * @return Error code, or 0 on success with potential SRAM tampering, or LAUNCH_ROUTER_OK_SRAM_UNCHANGED on success without SRAM tampering.
  */
-int16_t launch_router_file(char *path, const char *ext, uint16_t flags);
+int16_t launch_router(launch_router_context_t *ctx);
+
+int16_t launch_router_psram(launch_router_context_t *ctx);
+int16_t launch_router_file(launch_router_context_t *ctx);
 
 #endif /* LAUNCH_ROUTER_H_ */

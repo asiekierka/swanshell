@@ -5,6 +5,8 @@ weight: 100
 
 ## swnashell DEV
 
+- Fixed: Errors not being correctly reported by the `launch` shell
+  command.
 - Fixed: The `launch` shell command not loading non-power-of-two programs
   correctly.
 

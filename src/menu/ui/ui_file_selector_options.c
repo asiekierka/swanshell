@@ -23,6 +23,7 @@
 #include "lang.h"
 #include "lang_gen.h"
 #include "launch/launch.h"
+#include "launch/launch_router.h"
 #include "settings.h"
 #include "strings.h"
 #include "ui/theme.h"
@@ -113,7 +114,11 @@ static enum tristate ui_file_selector_tools(ui_popup_list_config_t *lst, const c
             uint32_t size = 0;
             int16_t result = xmodem_recv_to_psram(0, &size);
             if (result == FR_OK) {
-                result = launch_in_psram(size);
+            	launch_router_context_t ctx;
+             	ctx.type = LAUNCH_ROUTER_TYPE_PSRAM;
+              	ctx.flags = 0;
+               	ctx.psram.size = size;
+                result = launch_router_psram(&ctx);
             }
 
             ui_dialog_error_check(result, lang_keys[LK_SUBMENU_OPTION_TOOLS_LAUNCH_VIA_XMODEM], 0);

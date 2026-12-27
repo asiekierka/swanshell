@@ -301,7 +301,14 @@ rescan_directory:
                     reinit_ui = true;
                     goto rescan_directory;
                 } else {
-                    int16_t result = launch_router_file(strbuf, ext, 0);
+                	launch_router_context_t ctx;
+                 	ctx.type = LAUNCH_ROUTER_TYPE_FILELIST;
+                    ctx.flags = 0;
+                    ctx.file.path = strbuf;
+                    ctx.file.ext = ext;
+                    ctx.file.list_index = config.offset;
+
+                    int16_t result = launch_router_file(&ctx);
                     if (result && result != LAUNCH_ROUTER_OK_SRAM_UNCHANGED) {
                         ui_dialog_error_check(result, NULL, 0);
                     }
