@@ -15,6 +15,8 @@
 | 0xC000 | 0xFDFF | WSC-only C data/BSS (sector buffers/caches) |
 | 0xFE00 | 0xFFFF | WSC palettes |
 
+* The .WAV player engine uses `0x0014-0x001F` for state variables (IRQ 5-7).
+
 ## Cartridge PSRAM
 
 * `asset_heap` is used to allocate banks of PSRAM from the top downwards
