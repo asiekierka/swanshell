@@ -55,7 +55,8 @@ void  __attribute__((interrupt, assume_ss_data)) vgm_interrupt_handler(void) {
 int ui_musplay_vgm_load(FIL *fp, vgmplay_state_t *state) {
 	int16_t result;
 	uint32_t size = f_size(fp);
-    if ((size >> 16) > asset_heap_get_free_first_banks()) {
+	uint16_t vgm_banks_used = (size + 65535L) >> 16;
+    if (vgm_banks_used > asset_heap_get_free_first_banks()) {
         return ERR_FILE_TOO_LARGE;
     }
 
@@ -65,8 +66,7 @@ int ui_musplay_vgm_load(FIL *fp, vgmplay_state_t *state) {
   		return result;
    	}
 
-    uint16_t vgm_banks_used = (size + 65535L) >> 16;
-    result = memops_unpack_psram_data_if_gzip(&state->bank, vgm_banks_used);
+    result = memops_unpack_psram_data_if_gzip(&state->bank, vgm_banks_used, size);
     if (result == ERR_MCU_BIN_CORRUPT) {
     	// not a gzip file
     	state->bank = 0;
@@ -121,6 +121,5 @@ void ui_musplay_vgm_deinit(vgmplay_state_t *state) {
 }
 
 uint32_t ui_musplay_vgm_get_seconds(FIL *fp, vgmplay_state_t *state) {
-	// TODO
-	return 0;
+	return state->state.played_frames / 44100;
 }

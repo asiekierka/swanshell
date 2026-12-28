@@ -36,7 +36,6 @@ typedef struct {
 	uint8_t next_buffer;
 	uint8_t bytes_per_sample;
 	uint32_t bytes_per_second;
-    uint32_t seconds_last;
     uint32_t seconds_in_song;
 } wavplay_state_t;
 

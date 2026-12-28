@@ -39,7 +39,7 @@
 
 #define VGM_USE_PCM
 #define VGM_MAX_STREAMS 1
-#define VGM_MAX_DATA_BLOCKS 16
+#define VGM_MAX_DATA_BLOCKS 14
 
 #define VGM_FLAG_USES_IRAM 0x01
 
@@ -56,6 +56,7 @@ typedef struct vgm_state {
     uint8_t __far *ptr;
 
     uint32_t clock;
+
     union {
         struct {
             uint8_t volume[4];
@@ -103,6 +104,9 @@ typedef struct vgm_state {
     uint8_t pcm_stream_ctrl_d[VGM_MAX_STREAMS]; */
     uint8_t pcm_stream_flags[VGM_MAX_STREAMS];
 #endif
+
+	uint32_t played_frames;
+	uint32_t total_frames;
 } vgm_state_t;
 
 #define VGM_PLAYBACK_FINISHED 0xFFFF

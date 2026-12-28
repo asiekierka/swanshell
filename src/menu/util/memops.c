@@ -15,13 +15,15 @@
  * with swanshell. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <nilefs/ff.h>
 #include <string.h>
 #include <ws.h>
 #include "../errors.h"
 #include "memops.h"
 #include "puff/puff.h"
+#include "util/asset_heap.h"
 
-int16_t memops_unpack_psram_data_if_gzip(uint16_t *bank, uint16_t dest_bank) {
+int16_t memops_unpack_psram_data_if_gzip(uint16_t *bank, uint16_t dest_bank, uint32_t src_size) {
     uint16_t src_bank = *bank;
     uint8_t __far* header = MK_FP(WS_ROM0_SEGMENT, 0x0000);
 
@@ -60,17 +62,17 @@ int16_t memops_unpack_psram_data_if_gzip(uint16_t *bank, uint16_t dest_bank) {
         }
 
         *bank = dest_bank;
-        int16_t result = FR_OK;
         ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, dest_bank, {
             if (puff(
                 MK_FP(0x1000, 0x0000),
-                (uint32_t)(0x80 - dest_bank) << 16,
+                (uint32_t)(asset_heap_get_free_first_banks() - dest_bank) << 16,
                 MK_FP(WS_ROM0_SEGMENT, offset),
-                ((uint32_t)(dest_bank - src_bank) << 16) - offset
+                src_size - offset
             ) < 0) {
-                result = ERR_MCU_BIN_CORRUPT;
+                return FR_INT_ERR;
+            } else {
+            	return FR_OK;
             }
         });
-        return result;
     });
 }

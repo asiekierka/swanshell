@@ -48,6 +48,9 @@
 #define UI_MUS_DURATION_BAR_HEIGHT 6
 #define UI_MUS_DURATION_TEXT_Y (UI_MUS_DURATION_BAR_Y - 1)
 
+// 99:59
+#define MAX_SECONDS_TOTAL 5999
+
 static void seconds_to_buffer(uint16_t seconds, char *seconds_buffer) {
     seconds_buffer[4] = (seconds % 10) + '0';
     seconds_buffer[3] = ((seconds / 10) % 6) + '0';
@@ -145,48 +148,60 @@ int ui_musplay(const char *path) {
     	print_gd3_metadata(state.vgm.bank);
     }
 
-    bitmap_rect_fill(&ui_bitmap,
-        UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
-        UI_MUS_DURATION_BAR_X - UI_MUS_DURATION_TEXT0_X, 8,
-        BITMAP_COLOR_2BPP(MAINPAL_COLOR_BG_TRANSPARENT));
-
-    bitmapfont_set_active_font(font8_bitmap);
-    seconds_buffer[0] = '/';
-    seconds_buffer[1] = 0;
-    bitmapfont_draw_string(&ui_bitmap,
-        UI_MUS_DURATION_TEXT1_X, UI_MUS_DURATION_TEXT_Y,
-        seconds_buffer, 65535);
-
-    seconds_buffer[0] = '0';
-    seconds_buffer[1] = '0';
-    seconds_buffer[2] = ':';
-    seconds_buffer[3] = '0';
-    seconds_buffer[4] = '0';
-    seconds_buffer[5] = 0;
-    bitmapfont_draw_string(&ui_bitmap,
-        UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
-        seconds_buffer, 65535);
-
-    seconds_to_buffer(state.wav.seconds_in_song, seconds_buffer);
-    bitmapfont_draw_string(&ui_bitmap,
-        UI_MUS_DURATION_TEXT2_X, UI_MUS_DURATION_TEXT_Y,
-        seconds_buffer, 65535);
-
-    bitmap_rect_fill(&ui_bitmap,
-        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
-        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
-        BITMAP_COLOR_4BPP(MAINPAL_COLOR_BG_OPAQUE));
-    bitmap_rect_draw(&ui_bitmap,
-        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
-        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
-        BITMAP_COLOR_2BPP(MAINPAL_COLOR_FG), false);
-
     input_wait_clear();
+
+    // draw duration bar
+    {
+    	bitmapfont_set_active_font(font8_bitmap);
+    	bitmap_rect_fill(&ui_bitmap,
+	        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
+	        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
+	        BITMAP_COLOR_4BPP(MAINPAL_COLOR_BG_OPAQUE));
+	    bitmap_rect_draw(&ui_bitmap,
+	        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
+	        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
+	        BITMAP_COLOR_2BPP(MAINPAL_COLOR_FG), false);
+    }
 
     result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_start(&fp, &state.vgm) : ui_musplay_wav_start(&fp, &state.wav);
     if (result != FR_OK) {
     	f_close(&fp);
      	goto ui_musplay_end;
+    }
+
+    // draw duration text
+    uint32_t seconds_last = 0;
+    uint32_t seconds_total;
+    {
+	    if (state.type == UI_MUSPLAY_TYPE_VGM) {
+	    	seconds_total = state.vgm.state.total_frames / 44100;
+	    } else {
+	    	seconds_total = state.wav.seconds_in_song;
+	    }
+	    if (seconds_total > MAX_SECONDS_TOTAL) {
+	    	seconds_total = MAX_SECONDS_TOTAL;
+	    }
+
+	    seconds_buffer[0] = '/';
+	    seconds_buffer[1] = 0;
+	    bitmapfont_draw_string(&ui_bitmap,
+	        UI_MUS_DURATION_TEXT1_X, UI_MUS_DURATION_TEXT_Y,
+	        seconds_buffer, 65535);
+
+	    seconds_buffer[0] = '0';
+	    seconds_buffer[1] = '0';
+	    seconds_buffer[2] = ':';
+	    seconds_buffer[3] = '0';
+	    seconds_buffer[4] = '0';
+	    seconds_buffer[5] = 0;
+	    bitmapfont_draw_string(&ui_bitmap,
+	        UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
+	        seconds_buffer, 65535);
+
+	    seconds_to_buffer(seconds_total, seconds_buffer);
+	    bitmapfont_draw_string(&ui_bitmap,
+	        UI_MUS_DURATION_TEXT2_X, UI_MUS_DURATION_TEXT_Y,
+	        seconds_buffer, 65535);
     }
 
     bool redraw_seek_position = false;
@@ -202,13 +217,13 @@ int ui_musplay(const char *path) {
        		break;
         }
 
-        if (!ui_is_hidden() && state.type == UI_MUSPLAY_TYPE_WAV) {
+        if (!ui_is_hidden()) {
             bool update_seconds = redraw_seek_position;
-            uint32_t seconds_current = ui_musplay_wav_get_seconds(&fp, &state.wav);
-            update_seconds |= seconds_current != state.wav.seconds_last;
+            uint32_t seconds_current = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_get_seconds(&fp, &state.vgm) : ui_musplay_wav_get_seconds(&fp, &state.wav);
+            update_seconds |= seconds_current != seconds_last;
 
             if (update_seconds) {
-                state.wav.seconds_last = seconds_current;
+                seconds_last = seconds_current;
                 wait_for_vblank();
 
                 bitmap_rect_fill(&ui_bitmap,
@@ -216,13 +231,15 @@ int ui_musplay(const char *path) {
                     UI_MUS_DURATION_TEXT1_X - UI_MUS_DURATION_TEXT0_X, 8,
                     BITMAP_COLOR_2BPP(MAINPAL_COLOR_BG_TRANSPARENT));
 
-                uint16_t seconds_to_draw = seconds_current >= 5940 ? 5940 : seconds_current;
+                uint16_t seconds_to_draw = seconds_current >= MAX_SECONDS_TOTAL ? MAX_SECONDS_TOTAL : seconds_current;
                 seconds_to_buffer(seconds_to_draw, seconds_buffer);
                 bitmapfont_draw_string(&ui_bitmap,
                     UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
                     seconds_buffer, 65535);
 
-                uint16_t bar_width = (((uint32_t) seconds_current) * (UI_MUS_DURATION_BAR_WIDTH - 2)) / state.wav.seconds_in_song;
+                if (seconds_current > seconds_total)
+                	seconds_current = seconds_total;
+                uint16_t bar_width = (((uint32_t) seconds_current) * (UI_MUS_DURATION_BAR_WIDTH - 2)) / seconds_total;
                 if (redraw_seek_position) {
                     bitmap_rect_fill(&ui_bitmap,
                         UI_MUS_DURATION_BAR_X + 1, UI_MUS_DURATION_BAR_Y + 1,

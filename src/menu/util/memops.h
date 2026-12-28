@@ -25,11 +25,11 @@
 
 /**
  * @brief Unpack data in PSRAM, if GZIP format.
- * 
+ *
  * @param bank Pointer to source bank value; will be overwritten if unpacking is required.
  * @param dest_bank First free bank value.
  * @return int16_t 0 if successful; error code on failure.
  */
-int16_t memops_unpack_psram_data_if_gzip(uint16_t *bank, uint16_t dest_bank);
+int16_t memops_unpack_psram_data_if_gzip(uint16_t *bank, uint16_t dest_bank, uint32_t src_size);
 
 #endif /* UTIL_MEMOPS_H_ */

@@ -116,47 +116,46 @@ bool vgm_init(vgm_state_t *state, uint8_t bank, uint16_t pos) {
     state->start_pos = pos;
     state->bank = bank;
     state->pos = pos;
-    state->flags = 0;
 
     uint16_t detected_systems = 0;
     bool error = false;
-    uint8_t __far* ptr = vgm_state_to_ptr(state, &bank_backup);
+    uint8_t __far* header = vgm_state_to_ptr(state, &bank_backup);
 
     // check header
-    if (((uint32_t __far*) ptr)[0] != VGM_HEADER_MAGIC) { error = true; goto on_error; }
+    if (((uint32_t __far*) header)[0] != VGM_HEADER_MAGIC) { error = true; goto on_error; }
     // check supported version
-    uint32_t version = ((uint32_t __far*) ptr)[2];
+    uint32_t version = ((uint32_t __far*) header)[2];
     if (version > 0x172) { error = true; goto on_error; }
-    uint16_t offset = vgm_get_offset(ptr);
+    uint16_t offset = vgm_get_offset(header);
 
     // check clocks
-    uint32_t sn76489_clock = ((uint32_t __far*) ptr)[3];
+    uint32_t sn76489_clock = ((uint32_t __far*) header)[3];
     if (sn76489_clock) {
         state->clock = sn76489_clock;
         state->cmd_driver = vgm_cmd_driver_sn76489;
         if (version >= 0x151) {
-            state->sn76489.flags = ptr[0x2B];
+            state->sn76489.flags = header[0x2B];
         }
 
         if (sn76489_clock & 0x80000000) { error = true; goto on_error; }
 
-        if (!vgm_init_sn76489(state, ptr)) { error = true; goto on_error; }
+        if (!vgm_init_sn76489(state, header)) { error = true; goto on_error; }
         detected_systems++;
     }
 
     if (version >= 0x161) {
-        uint32_t dmg_clock = ((uint32_t __far*) ptr)[32];
+        uint32_t dmg_clock = ((uint32_t __far*) header)[32];
         if (offset > 32*4 && dmg_clock) {
             state->clock = dmg_clock;
             state->cmd_driver = vgm_cmd_driver_dmg;
 
-            if (!vgm_init_dmg(state, ptr)) { error = true; goto on_error; }
+            if (!vgm_init_dmg(state, header)) { error = true; goto on_error; }
             detected_systems++;
         }
     }
 
     if (version >= 0x171) {
-        uint32_t ws_clock = ((uint32_t __far*) ptr)[48];
+        uint32_t ws_clock = ((uint32_t __far*) header)[48];
         if (offset > 48*4 && ws_clock) {
             state->clock = ws_clock;
             state->cmd_driver = vgm_cmd_driver_ws;
@@ -166,12 +165,14 @@ bool vgm_init(vgm_state_t *state, uint8_t bank, uint16_t pos) {
         }
     }
 
+    state->total_frames = ((uint32_t __far*) header)[6];
+
     // check unsupported clocks
-    if (((uint32_t __far*) ptr)[4]) { error = true; goto on_error; }
+    if (((uint32_t __far*) header)[4]) { error = true; goto on_error; }
     for (int i = UNSUPPORTED_FIELD_MAP_OFFSET; i <= UNSUPPORTED_FIELD_MAP_MAX; i++) {
     	int min_version = unsupported_field_map[i - UNSUPPORTED_FIELD_MAP_OFFSET];
      	if (min_version) {
-      		if (offset > i*4 && version >= min_version && ((uint32_t __far*) ptr)[i]) {
+      		if (offset > i*4 && version >= min_version && ((uint32_t __far*) header)[i]) {
         		error = true;
           		goto on_error;
         	}
@@ -383,5 +384,6 @@ try_copy_pcm:
 
     vgm_ptr_to_state(state, state->ptr);
     outportw(WS_CART_EXTBANK_ROM0_PORT, bank_backup);
+    state->played_frames += hblanks;
     return VGM_SAMPLES_TO_LINES(hblanks);
 }

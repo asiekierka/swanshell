@@ -96,7 +96,6 @@ int ui_musplay_wav_load(FIL *fp, wavplay_state_t *state) {
 
     state->bytes_per_sample = (state->fmt.channels * (state->fmt.bits_per_sample >> 3));
     state->bytes_per_second = (uint32_t) state->bytes_per_sample * state->fmt.sample_rate;
-    state->seconds_last = 0;
     state->seconds_in_song = state->data_length / state->bytes_per_second;
 
     return FR_OK;
