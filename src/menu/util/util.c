@@ -33,3 +33,9 @@ void lcd_set_vtotal(uint8_t vtotal) {
     outportb(WS_LCD_VTOTAL_PORT, vtotal);
     outportb(WS_LCD_STN_VSYNC_PORT, vtotal - 3);
 }
+
+int strlen_utf16(const uint16_t __far* text) {
+    int i = 0;
+    while (*(text++)) i++;
+    return i;
+}

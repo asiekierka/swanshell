@@ -28,6 +28,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+// "Vgm "
+#define VGM_HEADER_MAGIC 0x206D6756
+
 #define VGM_DAC_FREQ_4000  0x00
 #define VGM_DAC_FREQ_6000  0x01
 #define VGM_DAC_FREQ_12000 0x02
@@ -37,6 +40,8 @@
 #define VGM_USE_PCM
 #define VGM_MAX_STREAMS 1
 #define VGM_MAX_DATA_BLOCKS 16
+
+#define VGM_FLAG_USES_IRAM 0x01
 
 struct vgm_state;
 

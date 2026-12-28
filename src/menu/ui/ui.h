@@ -91,6 +91,10 @@ void ui_hide_icons(void);
 uint16_t ui_icon_update(void);
 void ui_screen_modify_tiles(void ws_iram *dest, uint16_t mask, uint16_t value, uint16_t x, uint16_t y, uint16_t width, uint16_t height);
 
+static inline bool ui_is_hidden(void) {
+	return inportb(WS_DISPLAY_CTRL_PORT) == 0;
+}
+
 static inline uint8_t ui_rgb_to_shade(uint16_t rgb) {
     return (color_rgb4_to_greyscale(rgb) >> 1) ^ 7;
 }

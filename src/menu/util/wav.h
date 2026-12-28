@@ -39,4 +39,13 @@ typedef struct {
 	uint32_t format;
 } riff_list_header_t;
 
+typedef struct {
+    uint16_t format;
+    uint16_t channels;
+    uint32_t sample_rate;
+    uint32_t byte_rate;
+    uint16_t block_align;
+    uint16_t bits_per_sample;
+} riff_chunk_fmt_t;
+
 #endif /* UTIL_WAV_H_ */

@@ -102,13 +102,14 @@ bool vgm_init(vgm_state_t *state, uint8_t bank, uint16_t pos) {
     state->start_pos = pos;
     state->bank = bank;
     state->pos = pos;
+    state->flags = 0;
 
     uint16_t detected_systems = 0;
     bool error = false;
     uint8_t __far* ptr = vgm_state_to_ptr(state, &bank_backup);
 
     // check header
-    if (((uint32_t __far*) ptr)[0] != 0x206d6756) { error = true; goto on_error; }
+    if (((uint32_t __far*) ptr)[0] != VGM_HEADER_MAGIC) { error = true; goto on_error; }
     // check supported version
     uint32_t version = ((uint32_t __far*) ptr)[2];
     if (version > 0x172) { error = true; goto on_error; }
@@ -145,6 +146,7 @@ bool vgm_init(vgm_state_t *state, uint8_t bank, uint16_t pos) {
         if (offset > 48*4 && ws_clock) {
             state->clock = ws_clock;
             state->cmd_driver = vgm_cmd_driver_ws;
+            state->flags |= VGM_FLAG_USES_IRAM;
 
             detected_systems++;
         }

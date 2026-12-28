@@ -11,6 +11,7 @@
 #include "../strings.h"
 #include "launch/launch_athena.h"
 #include "plugin/plugin.h"
+#include "plugin/ui_musplay.h"
 #include "shell/shell.h"
 
 int16_t launch_router_psram(launch_router_context_t *ctx) {
@@ -83,10 +84,8 @@ router_file_exit_no_launch:
         } else if (!strcasecmp(ext, s_file_ext_fx) || !strcasecmp(ext, s_file_ext_bin)) {
             // TODO: Do some checks on the .bin file
             return launch_athena_boot(path, 0);
-        } else if (!strcasecmp(ext, s_file_ext_vgm) || !strcasecmp(ext, s_file_ext_vgz)) {
-            code = ui_vgmplay(path);
-        } else if (!strcasecmp(ext, s_file_ext_wav)) {
-            code = ui_wavplay(path);
+        } else if (!strcasecmp(ext, s_file_ext_vgm) || !strcasecmp(ext, s_file_ext_vgz) || !strcasecmp(ext, s_file_ext_wav)) {
+            code = ui_musplay(path);
         } else if (!strcasecmp(ext, s_file_ext_bmp)) {
             // SRAM corrupted by this operation
             return ui_bmpview(path);

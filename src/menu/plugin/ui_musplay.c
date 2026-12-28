@@ -1,0 +1,278 @@
+/**
+ * Copyright (c) 2024 Adrian Siekierka
+ *
+ * swanshell is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by the Free
+ * Software Foundation, either version 3 of the License, or (at your option)
+ * any later version.
+ *
+ * swanshell is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with swanshell. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+// WAV_BUFFER0, WAV_BUFFER1
+#include "errors.h"
+#include "plugin/vgm/vgm.h"
+#include "util/file.h"
+#include "util/util.h"
+#include "util/wav.h"
+#include <nilefs/ff.h>
+#pragma GCC diagnostic ignored "-Wshift-count-overflow"
+
+#include <limits.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <ws.h>
+#include <nilefs.h>
+#include "lang.h"
+#include "plugin.h"
+#include "../ui/ui.h"
+#include "../util/input.h"
+#include "../main.h"
+#include "ui/bitmap.h"
+#include "ui_musplay.h"
+
+// 5 + 5 + 2 + 5 + 5 = 22
+// 22 + 4 + 22 = 48
+#define UI_MUS_DURATION_TEXT0_X 4
+#define UI_MUS_DURATION_TEXT1_X (UI_MUS_DURATION_TEXT0_X + 22)
+#define UI_MUS_DURATION_TEXT2_X (UI_MUS_DURATION_TEXT1_X + 4)
+#define UI_MUS_DURATION_BAR_X 55
+#define UI_MUS_DURATION_BAR_Y (screen_height - 18)
+#define UI_MUS_DURATION_BAR_WIDTH (screen_width - 4 - UI_MUS_DURATION_BAR_X)
+#define UI_MUS_DURATION_BAR_HEIGHT 6
+#define UI_MUS_DURATION_TEXT_Y (UI_MUS_DURATION_BAR_Y - 1)
+
+static void seconds_to_buffer(uint16_t seconds, char *seconds_buffer) {
+    seconds_buffer[4] = (seconds % 10) + '0';
+    seconds_buffer[3] = ((seconds / 10) % 6) + '0';
+    seconds_buffer[1] = ((seconds / 60) % 10) + '0';
+    seconds_buffer[0] = (seconds / 600) + '0';
+}
+
+static int16_t ui_musplay_identify(FIL *fp, musplay_state_t *state) {
+	unsigned int br;
+	uint32_t magic;
+    int16_t result = f_read(fp, &magic, 4, &br);
+    if (result != FR_OK) {
+    	return FR_OK;
+    }
+    f_lseek(fp, 0);
+    if (magic == VGM_HEADER_MAGIC || ((uint16_t) magic) == 0x8B1F) {
+    	state->type = UI_MUSPLAY_TYPE_VGM;
+    } else if (magic == RIFF_CHUNK_RIFF) {
+    	state->type = UI_MUSPLAY_TYPE_WAV;
+    } else {
+    	return ERR_FILE_FORMAT_INVALID;
+    }
+    return FR_OK;
+}
+
+
+#define MAX_GD3_TEXT_LEN 127
+
+__attribute__((noinline))
+static void print_gd3_metadata(uint16_t vgm_bank) {
+    uint16_t old_bank = ws_bank_rom0_save(vgm_bank);
+    uint16_t text16[MAX_GD3_TEXT_LEN+1];
+
+    uint32_t gd3_offset = *((uint32_t __far*) MK_FP(WS_ROM0_SEGMENT, 0x0014));
+    if (gd3_offset != 0) {
+        gd3_offset += 0x20;
+
+        const uint16_t __far* gd3_data = MK_FP(WS_ROM0_SEGMENT + ((gd3_offset & 0xFFF0) >> 4), (gd3_offset & 0xF));
+
+        int x = 8;
+        int y = 16;
+        for (int i = 0; i < 8; i++) {
+            ws_bank_rom0_set(vgm_bank + (gd3_offset >> 16));
+            ws_bank_rom1_set(vgm_bank + (gd3_offset >> 16) + 1);
+
+            int len = strlen_utf16(gd3_data);
+
+            if (len > 0 && (i == 0 || i == 2 || i == 4 || i == 6)) {
+                // Print text
+                memcpy(text16, gd3_data, MIN(len, MAX_GD3_TEXT_LEN) * 2);
+                text16[MIN(len, MAX_GD3_TEXT_LEN)] = 0;
+
+                bitmapfont_set_active_font(i == 0 ? font16_bitmap : font8_bitmap);
+                bitmapfont_draw_string_utf16(&ui_bitmap, x, y, text16, 248);
+                y += i == 0 ? 16 : 12;
+            }
+
+            gd3_data += len + 1;
+        }
+    }
+
+    ws_bank_rom0_set(old_bank);
+}
+
+int ui_musplay(const char *path) {
+    char seconds_buffer[6];
+    FIL fp;
+    musplay_state_t state;
+
+    ui_layout_bars_clear();
+
+    int16_t result = f_open(&fp, path, FA_OPEN_EXISTING | FA_READ);
+    if (result != FR_OK) {
+        return result;
+    }
+    result = ui_musplay_identify(&fp, &state);
+    if (result != FR_OK) {
+    	f_close(&fp);
+        return result;
+    }
+
+    ui_draw_titlebar_filename(path);
+    ui_draw_statusbar(lang_keys[LK_UI_STATUS_LOADING]);
+
+    result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_load(&fp, &state.vgm) : ui_musplay_wav_load(&fp, &state.wav);
+    if (result != FR_OK) {
+    	f_close(&fp);
+     	return result;
+    }
+
+    ui_draw_statusbar(NULL);
+    ui_draw_titlebar(path);
+
+    if (state.type == UI_MUSPLAY_TYPE_VGM) {
+    	print_gd3_metadata(state.vgm.bank);
+    }
+
+    bitmap_rect_fill(&ui_bitmap,
+        UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
+        UI_MUS_DURATION_BAR_X - UI_MUS_DURATION_TEXT0_X, 8,
+        BITMAP_COLOR_2BPP(MAINPAL_COLOR_BG_TRANSPARENT));
+
+    bitmapfont_set_active_font(font8_bitmap);
+    seconds_buffer[0] = '/';
+    seconds_buffer[1] = 0;
+    bitmapfont_draw_string(&ui_bitmap,
+        UI_MUS_DURATION_TEXT1_X, UI_MUS_DURATION_TEXT_Y,
+        seconds_buffer, 65535);
+
+    seconds_buffer[0] = '0';
+    seconds_buffer[1] = '0';
+    seconds_buffer[2] = ':';
+    seconds_buffer[3] = '0';
+    seconds_buffer[4] = '0';
+    seconds_buffer[5] = 0;
+    bitmapfont_draw_string(&ui_bitmap,
+        UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
+        seconds_buffer, 65535);
+
+    seconds_to_buffer(state.wav.seconds_in_song, seconds_buffer);
+    bitmapfont_draw_string(&ui_bitmap,
+        UI_MUS_DURATION_TEXT2_X, UI_MUS_DURATION_TEXT_Y,
+        seconds_buffer, 65535);
+
+    bitmap_rect_fill(&ui_bitmap,
+        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
+        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
+        BITMAP_COLOR_4BPP(MAINPAL_COLOR_BG_OPAQUE));
+    bitmap_rect_draw(&ui_bitmap,
+        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
+        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
+        BITMAP_COLOR_2BPP(MAINPAL_COLOR_FG), false);
+
+    input_wait_clear();
+
+    result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_start(&fp, &state.vgm) : ui_musplay_wav_start(&fp, &state.wav);
+    if (result != FR_OK) {
+    	f_close(&fp);
+     	goto ui_musplay_end;
+    }
+
+    bool redraw_seek_position = false;
+
+    while (true) {
+    	uint16_t vbl_ticks_last = vbl_ticks;
+
+     	result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_update(&fp, &state.vgm) : ui_musplay_wav_update(&fp, &state.wav);
+      	if (result == UI_MUSPLAY_RESULT_END_OF_SONG) {
+       		result = FR_OK;
+       		break;
+        } else if (result != FR_OK) {
+       		break;
+        }
+
+        if (!ui_is_hidden() && state.type == UI_MUSPLAY_TYPE_WAV) {
+            bool update_seconds = redraw_seek_position;
+            uint32_t seconds_current = ui_musplay_wav_get_seconds(&fp, &state.wav);
+            update_seconds |= seconds_current != state.wav.seconds_last;
+
+            if (update_seconds) {
+                state.wav.seconds_last = seconds_current;
+                wait_for_vblank();
+
+                bitmap_rect_fill(&ui_bitmap,
+                    UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
+                    UI_MUS_DURATION_TEXT1_X - UI_MUS_DURATION_TEXT0_X, 8,
+                    BITMAP_COLOR_2BPP(MAINPAL_COLOR_BG_TRANSPARENT));
+
+                uint16_t seconds_to_draw = seconds_current >= 5940 ? 5940 : seconds_current;
+                seconds_to_buffer(seconds_to_draw, seconds_buffer);
+                bitmapfont_draw_string(&ui_bitmap,
+                    UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
+                    seconds_buffer, 65535);
+
+                uint16_t bar_width = (((uint32_t) seconds_current) * (UI_MUS_DURATION_BAR_WIDTH - 2)) / state.wav.seconds_in_song;
+                if (redraw_seek_position) {
+                    bitmap_rect_fill(&ui_bitmap,
+                        UI_MUS_DURATION_BAR_X + 1, UI_MUS_DURATION_BAR_Y + 1,
+                        UI_MUS_DURATION_BAR_WIDTH - 2, UI_MUS_DURATION_BAR_HEIGHT - 2,
+                        BITMAP_COLOR_4BPP(MAINPAL_COLOR_BG_OPAQUE));
+                    redraw_seek_position = false;
+                }
+                if (bar_width) {
+                    bitmap_rect_fill(&ui_bitmap,
+                        UI_MUS_DURATION_BAR_X + 1, UI_MUS_DURATION_BAR_Y + 1,
+                        bar_width, UI_MUS_DURATION_BAR_HEIGHT - 2,
+                        BITMAP_COLOR_4BPP(MAINPAL_COLOR_RED));
+                }
+            }
+        }
+
+        while (vbl_ticks == vbl_ticks_last) {
+            ia16_halt();
+        }
+        input_update();
+        if (input_pressed & (WS_KEY_B | WS_KEY_START)) {
+            break;
+        }
+        if (state.type == UI_MUSPLAY_TYPE_WAV) {
+	        int32_t new_pos = INT_MIN;
+	        uint32_t seek_distance = state.wav.bytes_per_second * 3;
+	        if (input_pressed & WS_KEY_X4) {
+	            new_pos = f_tell(&fp) - seek_distance;
+	        } else if (input_pressed & WS_KEY_X2) {
+	            new_pos = f_tell(&fp) + seek_distance;
+	        }
+	        if (new_pos != INT_MIN && new_pos < (state.wav.data_start + state.wav.data_length - WAV_BUFFER_SIZE)) {
+	            if (new_pos < state.wav.data_start) new_pos = state.wav.data_start;
+	            f_lseek(&fp, new_pos);
+	            redraw_seek_position = true;
+	        }
+        }
+    }
+
+ui_musplay_end:
+	if (state.type == UI_MUSPLAY_TYPE_VGM) {
+		ui_musplay_vgm_deinit(&state.vgm);
+	} else {
+		ui_musplay_wav_deinit(&state.wav);
+	}
+	result = f_close_result(&fp, result);
+
+    if (ui_is_hidden()) {
+        ui_init();
+    }
+
+    return result;
+}

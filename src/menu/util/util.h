@@ -53,5 +53,9 @@ uint16_t mem_query_free(void);
  * Set the VTOTAL value (number of lines in a display frame, minus one).
  */
 void lcd_set_vtotal(uint8_t vtotal);
+/**
+ * Measure the string length of an UTF-16 string, in characters.
+ */
+int strlen_utf16(const uint16_t __far* text);
 
 #endif /* UTIL_H_ */
