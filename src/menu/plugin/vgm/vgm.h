@@ -39,7 +39,7 @@
 
 #define VGM_USE_PCM
 #define VGM_MAX_STREAMS 1
-#define VGM_MAX_DATA_BLOCKS 14
+#define VGM_MAX_DATA_BLOCKS 12
 
 #define VGM_FLAG_USES_IRAM 0x01
 

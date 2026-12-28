@@ -62,4 +62,9 @@ int16_t launch_router(launch_router_context_t *ctx);
 int16_t launch_router_psram(launch_router_context_t *ctx);
 int16_t launch_router_file(launch_router_context_t *ctx);
 
+/**
+ * Write the file name pointed to by the filelist index to the path buffer.
+ */
+void launch_router_sync_filelist_index(launch_router_context_t *ctx);
+
 #endif /* LAUNCH_ROUTER_H_ */

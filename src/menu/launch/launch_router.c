@@ -2,9 +2,11 @@
 #include <string.h>
 #include <wonderful.h>
 #include <nilefs.h>
+#include <ws.h>
 #include "bootstub.h"
 #include "cart/mcu.h"
 #include "cart/status.h"
+#include "filelist.h"
 #include "lang.h"
 #include "launch.h"
 #include "../errors.h"
@@ -35,6 +37,14 @@ int16_t launch_router_psram(launch_router_context_t *ctx) {
 	mcu_reset_if_not_native();
 
 	return FR_INT_ERR;
+}
+
+void launch_router_sync_filelist_index(launch_router_context_t *ctx) {
+	ws_bank_with_flash(WS_CART_BANK_FLASH_DISABLE, {
+		filelist_entry_t __far *fno = filelist_open_index(ctx->file.list_index);
+        strncpy(ctx->file.path, fno->fno.fname, sizeof(fno->fno.fname));
+        ctx->file.ext = FILELIST_ENTRY_HAS_EXTENSION(fno) ? ctx->file.path + fno->extension_loc : NULL;
+	});
 }
 
 int16_t launch_router_file(launch_router_context_t *ctx) {
@@ -84,8 +94,8 @@ router_file_exit_no_launch:
         } else if (!strcasecmp(ext, s_file_ext_fx) || !strcasecmp(ext, s_file_ext_bin)) {
             // TODO: Do some checks on the .bin file
             return launch_athena_boot(path, 0);
-        } else if (!strcasecmp(ext, s_file_ext_vgm) || !strcasecmp(ext, s_file_ext_vgz) || !strcasecmp(ext, s_file_ext_wav)) {
-            code = ui_musplay(path);
+        } else if (ui_musplay_matches(NULL, ext)) {
+            code = ui_musplay(ctx);
         } else if (!strcasecmp(ext, s_file_ext_bmp)) {
             // SRAM corrupted by this operation
             return ui_bmpview(path);

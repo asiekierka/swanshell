@@ -20,6 +20,7 @@
 
 #include <wonderful.h>
 #include <nilefs.h>
+#include "launch/launch_router.h"
 #include "vgm/vgm.h"
 #include "util/wav.h"
 
@@ -56,11 +57,12 @@ typedef struct {
 	};
 } musplay_state_t;
 
-int ui_musplay(const char *path);
+int ui_musplay(launch_router_context_t *ctx);
+bool ui_musplay_matches(const FILINFO __far *f, const char __far *ext);
 
 // ui_musplay_vgm.c
 
-int ui_musplay_vgm_load(FIL *fp, vgmplay_state_t *state);
+int ui_musplay_vgm_load(FIL *fp, uint32_t size, vgmplay_state_t *state);
 int16_t ui_musplay_vgm_start(FIL *fp, vgmplay_state_t *state);
 int16_t ui_musplay_vgm_update(FIL *fp, vgmplay_state_t *state);
 void ui_musplay_vgm_deinit(vgmplay_state_t *state);

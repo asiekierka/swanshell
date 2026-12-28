@@ -17,11 +17,16 @@
 
 // WAV_BUFFER0, WAV_BUFFER1
 #include "errors.h"
+#include "filelist.h"
+#include "launch/launch_router.h"
 #include "plugin/vgm/vgm.h"
+#include "strings.h"
 #include "util/file.h"
 #include "util/util.h"
 #include "util/wav.h"
 #include <nilefs/ff.h>
+#include <ws/cart/rtc.h>
+#include <ws/memory.h>
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 
 #include <limits.h>
@@ -115,35 +120,44 @@ static void print_gd3_metadata(uint16_t vgm_bank) {
     ws_bank_rom0_set(old_bank);
 }
 
-int ui_musplay(const char *path) {
+bool ui_musplay_matches(const FILINFO __far *f, const char __far *ext) {
+	return ext && (!strcasecmp(ext, s_file_ext_vgm) || !strcasecmp(ext, s_file_ext_vgz) || !strcasecmp(ext, s_file_ext_wav));
+}
+
+int ui_musplay(launch_router_context_t *ctx) {
     char seconds_buffer[6];
     FIL fp;
     musplay_state_t state;
+    int16_t result;
 
+reopen_file:
     ui_layout_bars_clear();
 
-    int16_t result = f_open(&fp, path, FA_OPEN_EXISTING | FA_READ);
-    if (result != FR_OK) {
-        return result;
-    }
-    result = ui_musplay_identify(&fp, &state);
-    if (result != FR_OK) {
-    	f_close(&fp);
-        return result;
-    }
-
-    ui_draw_titlebar_filename(path);
     ui_draw_statusbar(lang_keys[LK_UI_STATUS_LOADING]);
 
-    result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_load(&fp, &state.vgm) : ui_musplay_wav_load(&fp, &state.wav);
+    if (ctx->type == LAUNCH_ROUTER_TYPE_PSRAM) {
+    	ui_draw_titlebar(NULL);
+
+     	state.type = UI_MUSPLAY_TYPE_VGM;
+      	result = ui_musplay_vgm_load(NULL, ctx->psram.size, &state.vgm);
+    } else {
+    	ui_draw_titlebar_filename(ctx->file.path);
+
+	    result = f_open(&fp, ctx->file.path, FA_OPEN_EXISTING | FA_READ);
+	    if (result != FR_OK) {
+	        return result;
+	    }
+	    result = ui_musplay_identify(&fp, &state);
+	    if (result != FR_OK) {
+	    	goto ui_musplay_close;
+	    }
+		result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_load(&fp, f_size(&fp), &state.vgm) : ui_musplay_wav_load(&fp, &state.wav);
+    }
     if (result != FR_OK) {
-    	f_close(&fp);
-     	return result;
+    	goto ui_musplay_close;
     }
 
     ui_draw_statusbar(NULL);
-    ui_draw_titlebar(path);
-
     if (state.type == UI_MUSPLAY_TYPE_VGM) {
     	print_gd3_metadata(state.vgm.bank);
     }
@@ -165,7 +179,6 @@ int ui_musplay(const char *path) {
 
     result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_start(&fp, &state.vgm) : ui_musplay_wav_start(&fp, &state.wav);
     if (result != FR_OK) {
-    	f_close(&fp);
      	goto ui_musplay_end;
     }
 
@@ -205,6 +218,7 @@ int ui_musplay(const char *path) {
     }
 
     bool redraw_seek_position = false;
+    bool reload_song = false;
 
     while (true) {
     	uint16_t vbl_ticks_last = vbl_ticks;
@@ -259,22 +273,45 @@ int ui_musplay(const char *path) {
         while (vbl_ticks == vbl_ticks_last) {
             ia16_halt();
         }
+
         input_update();
-        if (input_pressed & (WS_KEY_B | WS_KEY_START)) {
-            break;
-        }
-        if (state.type == UI_MUSPLAY_TYPE_WAV) {
-	        int32_t new_pos = INT_MIN;
-	        uint32_t seek_distance = state.wav.bytes_per_second * 3;
-	        if (input_pressed & WS_KEY_X4) {
-	            new_pos = f_tell(&fp) - seek_distance;
-	        } else if (input_pressed & WS_KEY_X2) {
-	            new_pos = f_tell(&fp) + seek_distance;
+        if (input_pressed) {
+	        if (input_pressed & (WS_KEY_B | WS_KEY_START)) {
+	            break;
 	        }
-	        if (new_pos != INT_MIN && new_pos < (state.wav.data_start + state.wav.data_length - WAV_BUFFER_SIZE)) {
-	            if (new_pos < state.wav.data_start) new_pos = state.wav.data_start;
-	            f_lseek(&fp, new_pos);
-	            redraw_seek_position = true;
+
+	        // Seek left/right
+	        if (state.type == UI_MUSPLAY_TYPE_WAV) {
+		        int32_t new_pos = INT_MIN;
+		        uint32_t seek_distance = state.wav.bytes_per_second * 3;
+		        if (input_pressed & WS_KEY_X4) {
+		            new_pos = f_tell(&fp) - seek_distance;
+		        } else if (input_pressed & WS_KEY_X2) {
+		            new_pos = f_tell(&fp) + seek_distance;
+		        }
+		        if (new_pos != INT_MIN && new_pos < (state.wav.data_start + state.wav.data_length - WAV_BUFFER_SIZE)) {
+		            if (new_pos < state.wav.data_start) new_pos = state.wav.data_start;
+		            f_lseek(&fp, new_pos);
+		            redraw_seek_position = true;
+		        }
+	        }
+
+	        // Switch song left/right
+	        if (ctx->type == LAUNCH_ROUTER_TYPE_FILELIST) {
+				uint16_t new_index = ctx->file.list_index;
+				ws_bank_with_flash(WS_CART_BANK_FLASH_DISABLE, {
+			        if (input_pressed & WS_KEY_Y4) {
+						new_index = filelist_find_prev_index(ui_musplay_matches, new_index);
+			        } else if (input_pressed & WS_KEY_Y2) {
+						new_index = filelist_find_next_index(ui_musplay_matches, new_index);
+					}
+				});
+				if (new_index != ctx->file.list_index) {
+					ctx->file.list_index = new_index;
+					launch_router_sync_filelist_index(ctx);
+					reload_song = true;
+					break;
+				}
 	        }
         }
     }
@@ -285,11 +322,21 @@ ui_musplay_end:
 	} else {
 		ui_musplay_wav_deinit(&state.wav);
 	}
-	result = f_close_result(&fp, result);
+
+ui_musplay_close:
+	if (ctx->type != LAUNCH_ROUTER_TYPE_PSRAM) {
+		result = f_close_result(&fp, result);
+	}
 
     if (ui_is_hidden()) {
         ui_init();
     }
+
+    if (reload_song) {
+		goto reopen_file;
+	}
+
+   	ui_show();
 
     return result;
 }
