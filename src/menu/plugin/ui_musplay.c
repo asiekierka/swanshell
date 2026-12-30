@@ -125,6 +125,62 @@ bool ui_musplay_matches(const FILINFO __far *f, const char __far *ext) {
 	return ext && (!strcasecmp(ext, s_file_ext_vgm) || !strcasecmp(ext, s_file_ext_vgz) || !strcasecmp(ext, s_file_ext_wav));
 }
 
+static void ui_musplay_ui_clear(launch_router_context_t *ctx) {
+	ui_layout_bars_clear();
+
+	if (ctx->type == LAUNCH_ROUTER_TYPE_PSRAM) {
+		ui_draw_titlebar(NULL);
+	} else {
+		ui_draw_titlebar_filename(ctx->file.path);
+	}
+}
+
+static void ui_musplay_ui_draw1(musplay_state_t *state) {
+	ui_draw_statusbar(NULL);
+    if (state->type == UI_MUSPLAY_TYPE_VGM) {
+    	print_gd3_metadata(state->vgm.bank);
+    } else if (state->type == UI_MUSPLAY_TYPE_WAV) {
+    	// TODO
+    }
+
+    // draw duration bar
+    {
+    	bitmapfont_set_active_font(font8_bitmap);
+    	bitmap_rect_fill(&ui_bitmap,
+	        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
+	        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
+	        BITMAP_COLOR_4BPP(MAINPAL_COLOR_BG_OPAQUE));
+	    bitmap_rect_draw(&ui_bitmap,
+	        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
+	        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
+	        BITMAP_COLOR_2BPP(MAINPAL_COLOR_FG), false);
+    }
+}
+
+static void ui_musplay_ui_draw2(musplay_state_t *state, uint32_t seconds_last, uint32_t seconds_total, char *seconds_buffer) {
+	// draw duration text
+    {
+		seconds_buffer[0] = '/';
+		seconds_buffer[1] = 0;
+		bitmapfont_draw_string(&ui_bitmap,
+		    UI_MUS_DURATION_TEXT1_X, UI_MUS_DURATION_TEXT_Y,
+		    seconds_buffer, 65535);
+
+		seconds_buffer[2] = ':';
+		seconds_buffer[5] = 0;
+		seconds_to_buffer(seconds_last, seconds_buffer);
+
+		bitmapfont_draw_string(&ui_bitmap,
+		    UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
+		    seconds_buffer, 65535);
+
+		seconds_to_buffer(seconds_total, seconds_buffer);
+		bitmapfont_draw_string(&ui_bitmap,
+		    UI_MUS_DURATION_TEXT2_X, UI_MUS_DURATION_TEXT_Y,
+		    seconds_buffer, 65535);
+	}
+}
+
 int ui_musplay(launch_router_context_t *ctx) {
     char seconds_buffer[6];
     FIL fp;
@@ -132,7 +188,7 @@ int ui_musplay(launch_router_context_t *ctx) {
     int16_t result;
 
 reopen_file:
-    ui_layout_bars_clear();
+	ui_musplay_ui_clear(ctx);
 
     ui_draw_statusbar(lang_keys[LK_UI_STATUS_LOADING]);
 
@@ -158,67 +214,27 @@ reopen_file:
     	goto ui_musplay_close;
     }
 
-    ui_draw_statusbar(NULL);
-    if (state.type == UI_MUSPLAY_TYPE_VGM) {
-    	print_gd3_metadata(state.vgm.bank);
-    } else if (state.type == UI_MUSPLAY_TYPE_WAV) {
-    	// TODO
-    }
-
     input_wait_clear();
 
-    // draw duration bar
-    {
-    	bitmapfont_set_active_font(font8_bitmap);
-    	bitmap_rect_fill(&ui_bitmap,
-	        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
-	        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
-	        BITMAP_COLOR_4BPP(MAINPAL_COLOR_BG_OPAQUE));
-	    bitmap_rect_draw(&ui_bitmap,
-	        UI_MUS_DURATION_BAR_X, UI_MUS_DURATION_BAR_Y,
-	        UI_MUS_DURATION_BAR_WIDTH, UI_MUS_DURATION_BAR_HEIGHT,
-	        BITMAP_COLOR_2BPP(MAINPAL_COLOR_FG), false);
-    }
+    ui_musplay_ui_draw1(&state);
 
     result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_start(&fp, &state.vgm) : ui_musplay_wav_start(&fp, &state.wav);
     if (result != FR_OK) {
      	goto ui_musplay_end;
     }
 
-    // draw duration text
     uint32_t seconds_last = 0;
     uint32_t seconds_total;
-    {
-	    if (state.type == UI_MUSPLAY_TYPE_VGM) {
-	    	seconds_total = state.vgm.state.total_frames / 44100;
-	    } else {
-	    	seconds_total = state.wav.seconds_in_song;
-	    }
-	    if (seconds_total > MAX_SECONDS_TOTAL) {
-	    	seconds_total = MAX_SECONDS_TOTAL;
-	    }
+    if (state.type == UI_MUSPLAY_TYPE_VGM) {
+		seconds_total = state.vgm.state.total_frames / 44100;
+	} else {
+		seconds_total = state.wav.seconds_in_song;
+	}
+	if (seconds_total > MAX_SECONDS_TOTAL) {
+		seconds_total = MAX_SECONDS_TOTAL;
+	}
 
-	    seconds_buffer[0] = '/';
-	    seconds_buffer[1] = 0;
-	    bitmapfont_draw_string(&ui_bitmap,
-	        UI_MUS_DURATION_TEXT1_X, UI_MUS_DURATION_TEXT_Y,
-	        seconds_buffer, 65535);
-
-	    seconds_buffer[0] = '0';
-	    seconds_buffer[1] = '0';
-	    seconds_buffer[2] = ':';
-	    seconds_buffer[3] = '0';
-	    seconds_buffer[4] = '0';
-	    seconds_buffer[5] = 0;
-	    bitmapfont_draw_string(&ui_bitmap,
-	        UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
-	        seconds_buffer, 65535);
-
-	    seconds_to_buffer(seconds_total, seconds_buffer);
-	    bitmapfont_draw_string(&ui_bitmap,
-	        UI_MUS_DURATION_TEXT2_X, UI_MUS_DURATION_TEXT_Y,
-	        seconds_buffer, 65535);
-    }
+	ui_musplay_ui_draw2(&state, seconds_last, seconds_total, seconds_buffer);
 
     bool redraw_seek_position = false;
     bool reload_song = false;
@@ -333,6 +349,7 @@ ui_musplay_close:
 
     if (ui_is_hidden()) {
         ui_init();
+        ui_layout_bars_init();
     }
 
     if (reload_song) {

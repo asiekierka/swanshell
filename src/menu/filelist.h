@@ -113,6 +113,13 @@ void filelist_close(void);
 uint16_t filelist_count_files(filinfo_predicate_t predicate);
 
 /**
+ * Get a random index matching a given predicate.
+ *
+ * @param index Starting index.
+ */
+uint16_t filelist_find_random_index(filinfo_predicate_t predicate, uint16_t index);
+
+/**
  * Get the adjacent index matching a given predicate.
  *
  * @param index Starting index.

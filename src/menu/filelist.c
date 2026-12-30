@@ -16,6 +16,7 @@
  */
 
 #include "filelist.h"
+#include <stdlib.h>
 
 int16_t filelist_open_directory(const char *path, filinfo_predicate_t predicate) {
     DIR dir;
@@ -77,6 +78,33 @@ uint16_t filelist_count_files(filinfo_predicate_t predicate) {
 	ws_bank_ram_set(prev_ram_bank);
 
 	return files_found;
+}
+
+uint16_t filelist_find_random_index(filinfo_predicate_t predicate, uint16_t index) {
+	uint16_t filtered_count = filelist_count_files(predicate);
+	if (filtered_count <= 1) {
+		return index;
+	}
+	uint16_t entries_to_skip = rand() % filtered_count;
+
+	ws_bank_t prev_ram_bank = ws_bank_ram_get();
+	outportw(WS_CART_EXTBANK_RAM_PORT, FILELIST_INDEX_BANK);
+
+	uint16_t file_count = FILELIST_COUNT;
+
+	for (uint16_t i = 0; i < file_count; i++) {
+		filelist_entry_t __far* fno = filelist_open_index(i);
+		if (predicate(&fno->fno, FILELIST_ENTRY_GET_EXTENSION_OR_NULL(fno))) {
+			index = i;
+			if (entries_to_skip == 0) {
+				break;
+			}
+			entries_to_skip--;
+		}
+	}
+
+	ws_bank_ram_set(prev_ram_bank);
+	return index;
 }
 
 uint16_t filelist_find_adjacent_index(filinfo_predicate_t predicate, uint16_t index, int delta) {
