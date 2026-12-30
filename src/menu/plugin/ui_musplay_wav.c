@@ -45,6 +45,8 @@
 
 __attribute__((interrupt))
 void ui_wavplay_irq_8_mono(void);
+__attribute__((interrupt))
+void ui_wavplay_irq_8_mono_24khz(void);
 
 int ui_musplay_wav_load(FIL *fp, wavplay_state_t *state) {
 	int16_t result;
@@ -137,9 +139,10 @@ int16_t ui_musplay_wav_start(FIL *fp, wavplay_state_t *state) {
         POSITION_COUNTER_MASK_OR = (state->fmt.bits_per_sample >> 3) - 1;
         POSITION_COUNTER_MASK_XOR = state->fmt.bits_per_sample == 16 ? 0x80 : 0x00;
 
+        uint16_t irq_handler_freq = state->fmt.sample_rate > 12000 ? 24000 : 12000;
         uint16_t timer_step = 0;
-        timer_step = state->fmt.sample_rate > 12000 ? 1 : 12000 / state->fmt.sample_rate;
-        uint16_t timer_sample_rate = 12000 / timer_step;
+        timer_step = state->fmt.sample_rate > irq_handler_freq ? 1 : irq_handler_freq / state->fmt.sample_rate;
+        uint16_t timer_sample_rate = irq_handler_freq / timer_step;
 
         POSITION_COUNTER = 0;
         POSITION_COUNTER_INCR = ((((uint32_t) state->fmt.sample_rate << 16) / timer_sample_rate) << (15 - WAV_BUFFER_SHIFT)) * state->bytes_per_sample;
@@ -151,7 +154,7 @@ int16_t ui_musplay_wav_start(FIL *fp, wavplay_state_t *state) {
         outportb(WS_SOUND_OUT_CTRL_PORT, WS_SOUND_OUT_CTRL_HEADPHONE_ENABLE | WS_SOUND_OUT_CTRL_SPEAKER_ENABLE | WS_SOUND_OUT_CTRL_SPEAKER_VOLUME_400);
 
         ia16_disable_irq();
-        ws_int_set_handler(WS_INT_HBL_TIMER, ui_wavplay_irq_8_mono);
+        ws_int_set_handler(WS_INT_HBL_TIMER, irq_handler_freq == 24000 ? ui_wavplay_irq_8_mono_24khz : ui_wavplay_irq_8_mono);
         outportw(WS_TIMER_HBL_RELOAD_PORT, timer_step);
         outportw(WS_TIMER_CTRL_PORT, WS_TIMER_CTRL_HBL_REPEAT);
         ws_int_enable(WS_INT_ENABLE_HBL_TIMER);

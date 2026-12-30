@@ -31,17 +31,7 @@
 #define POSITION_COUNTER_MASK_AND 0x16
 #define POSITION_COUNTER_MASK_OR 0x17
 
-    .section .fartext.s.ui_wavplay_asm, "ax"
-    .global ui_wavplay_irq_8_mono
-ui_wavplay_irq_8_mono:
-	// read next audio byte
-	push ax
-	push bx
-	push ds
-
-	mov bx, 0x0000
-	mov ds, bx
-	
+.macro fetch_next_sample_pointer
 	mov ax, word ptr [POSITION_COUNTER_INCR_LOW]
 	add word ptr [POSITION_COUNTER_LOW], ax
 
@@ -54,6 +44,53 @@ ui_wavplay_irq_8_mono:
 	mov ax, word ptr [POSITION_COUNTER_MASK_AND]
 	and bl, al
 	or bl, ah
+.endm
+
+    .section .fartext.s.ui_wavplay_asm, "ax"
+    .global ui_wavplay_irq_8_mono
+ui_wavplay_irq_8_mono:
+	// read next audio byte
+	push ax
+	push bx
+	push ds
+
+	mov bx, 0x0000
+	mov ds, bx
+
+	fetch_next_sample_pointer
+	mov al, byte ptr [bx]
+	xor al, byte ptr [POSITION_COUNTER_MASK_XOR]
+	out 0x89, al
+
+	mov al, 0x80
+	out 0xB6, al
+
+    pop ds
+	pop bx
+	pop ax
+	iret
+
+    .section .fartext.s.ui_wavplay_asm, "ax"
+    .global ui_wavplay_irq_8_mono_24khz
+ui_wavplay_irq_8_mono_24khz:
+	// read next audio byte
+	push ax
+	push bx
+	push ds
+
+	mov bx, 0x0000
+	mov ds, bx
+
+	fetch_next_sample_pointer
+	mov al, byte ptr [bx]
+	xor al, byte ptr [POSITION_COUNTER_MASK_XOR]
+	out 0x89, al
+
+	.rept 5
+	wait
+	.endr
+
+	fetch_next_sample_pointer
 	mov al, byte ptr [bx]
 	xor al, byte ptr [POSITION_COUNTER_MASK_XOR]
 	out 0x89, al
