@@ -5,8 +5,15 @@ weight: 100
 
 ## swnashell DEV
 
+- Added: Music player improvements.
+  - .VGM files now display the length and current playback position.
+  - Songs can now be switched between by pressing Y4 and Y2. Both .VGM and
+    .WAV files in a given directory are counted as part of the playlist.
+  - Fixed a few visual bugs in the playbck UI.
+  - Non-WS/WSC .VGM files now keep displaying the wallpaper.
 - Fixed: Errors not being correctly reported by the `launch` shell
   command.
+- Fixed: Minor performance optimizations.
 - Fixed: The `launch` shell command not loading non-power-of-two programs
   correctly.
 

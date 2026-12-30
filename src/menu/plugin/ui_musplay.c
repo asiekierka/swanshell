@@ -27,6 +27,7 @@
 #include <nilefs/ff.h>
 #include <ws/cart/rtc.h>
 #include <ws/memory.h>
+#include <ws/system.h>
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 
 #include <limits.h>
@@ -160,6 +161,8 @@ reopen_file:
     ui_draw_statusbar(NULL);
     if (state.type == UI_MUSPLAY_TYPE_VGM) {
     	print_gd3_metadata(state.vgm.bank);
+    } else if (state.type == UI_MUSPLAY_TYPE_WAV) {
+    	// TODO
     }
 
     input_wait_clear();
@@ -265,7 +268,7 @@ reopen_file:
                     bitmap_rect_fill(&ui_bitmap,
                         UI_MUS_DURATION_BAR_X + 1, UI_MUS_DURATION_BAR_Y + 1,
                         bar_width, UI_MUS_DURATION_BAR_HEIGHT - 2,
-                        BITMAP_COLOR_4BPP(MAINPAL_COLOR_RED));
+                        !ws_system_is_color_active() ? BITMAP_COLOR_2BPP(MAINPAL_MONO_LIGHT_GREY) : BITMAP_COLOR_4BPP(MAINPAL_COLOR_RED));
                 }
             }
         }
