@@ -311,4 +311,6 @@ reload_menu:
     }
     ws_bank_ram_set(old_ram_bank);
     outportb(WS_CART_BANK_FLASH_PORT, old_ram_flash);
+
+    ui_selector_clear_selection(&config.config);
 }

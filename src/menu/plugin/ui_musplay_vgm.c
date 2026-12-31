@@ -56,6 +56,7 @@ int ui_musplay_vgm_load(FIL *fp, uint32_t size, vgmplay_state_t *state) {
 	int16_t result;
 	uint16_t vgm_banks_used = (size + 65535L) >> 16;
 
+	state->bank = 0;
 	outportb(WS_CART_BANK_FLASH_PORT, WS_CART_BANK_FLASH_ENABLE);
 	if (fp != NULL) {
 	    if (vgm_banks_used > asset_heap_get_free_first_banks()) {
