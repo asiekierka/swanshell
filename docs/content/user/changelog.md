@@ -5,7 +5,7 @@ weight: 100
 
 ## swnashell 1.3.3 (31st December 2026)
 
-- Added; BMP and VGM files can now be opened via XMODEM transfer.
+- Added: BMP and VGM files can now be opened via XMODEM transfer.
 - Added: Music player improvements.
   - .VGM files now display the length and current playback position.
   - .WAV files now display the name/artist/album metadata, if present.
