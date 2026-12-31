@@ -41,7 +41,7 @@ int16_t launch_router_psram(launch_router_context_t *ctx) {
 
 void launch_router_sync_filelist_index(launch_router_context_t *ctx) {
 	ws_bank_with_flash(WS_CART_BANK_FLASH_DISABLE, {
-		filelist_entry_t __far *fno = filelist_open_index(ctx->file.list_index);
+		filelist_entry_t __far *fno = filelist_open_index(ctx->filelist.list_index);
         strncpy(ctx->file.path, fno->fno.fname, sizeof(fno->fno.fname));
         ctx->file.ext = FILELIST_ENTRY_HAS_EXTENSION(fno) ? ctx->file.path + fno->extension_loc : NULL;
 	});

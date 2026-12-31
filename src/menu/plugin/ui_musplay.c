@@ -191,8 +191,10 @@ int ui_musplay(launch_router_context_t *ctx) {
 
 reopen_file:
 	ui_musplay_ui_clear(ctx);
-
     ui_draw_statusbar(lang_keys[LK_UI_STATUS_LOADING]);
+
+   	bool open_settings = false;
+	bool reload_song = false;
 
     if (ctx->type == LAUNCH_ROUTER_TYPE_PSRAM) {
     	ui_draw_titlebar(NULL);
@@ -239,11 +241,9 @@ reopen_file:
 	ui_musplay_ui_draw2(&state, seconds_last, seconds_total, seconds_buffer);
 
     bool redraw_seek_position = false;
-    bool queue_next_song = false;
-    bool open_settings = false;
-    bool reload_song = false;
 
     while (true) {
+    	bool queue_next_song = false;
     	uint16_t vbl_ticks_last = vbl_ticks;
 
      	result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_update(&fp, &state.vgm) : ui_musplay_wav_update(&fp, &state.wav);
@@ -295,18 +295,18 @@ reopen_file:
         }
 
         if (queue_next_song) {
+        	uint8_t opt_loop = (settings.musplay >> SETTING_MUSIC_LOOP_SHIFT) & SETTING_MUSIC_LOOP_MASK;
+			uint8_t opt_order = (settings.musplay >> SETTING_MUSIC_ORDER_SHIFT) & SETTING_MUSIC_ORDER_MASK;
 			if (ctx->type == LAUNCH_ROUTER_TYPE_FILELIST) {
-				uint8_t opt_loop = (settings.musplay >> SETTING_MUSIC_LOOP_SHIFT) & SETTING_MUSIC_LOOP_MASK;
-				uint8_t opt_order = (settings.musplay >> SETTING_MUSIC_ORDER_SHIFT) & SETTING_MUSIC_ORDER_MASK;
 				if (opt_loop != SETTING_MUSIC_LOOP_TRACK) {
 					if (opt_order == SETTING_MUSIC_ORDER_SHUFFLE) {
-						ctx->file.list_index = filelist_find_random_index(ui_musplay_matches, ctx->file.list_index);
+						ctx->filelist.list_index = filelist_find_random_index(ui_musplay_matches, ctx->filelist.list_index);
 						reload_song = true;
 						break;
 					} else if (opt_order == SETTING_MUSIC_ORDER_PLAYLIST) {
-						uint16_t prev_index = ctx->file.list_index;
-						ctx->file.list_index = filelist_find_next_index(ui_musplay_matches, ctx->file.list_index);
-						if (opt_loop == SETTING_MUSIC_LOOP_PLAYLIST || prev_index < ctx->file.list_index) {
+						uint16_t prev_index = ctx->filelist.list_index;
+						ctx->filelist.list_index = filelist_find_next_index(ui_musplay_matches, ctx->filelist.list_index);
+						if (opt_loop == SETTING_MUSIC_LOOP_PLAYLIST || prev_index < ctx->filelist.list_index) {
 							reload_song = true;
 						}
 						break;
@@ -314,6 +314,10 @@ reopen_file:
 				} else if (state.type == UI_MUSPLAY_TYPE_WAV) {
 					f_lseek(&fp, state.wav.data_start);
 					redraw_seek_position = true;
+				}
+			} else {
+				if (opt_loop == SETTING_MUSIC_LOOP_NONE) {
+					break;
 				}
 			}
         }
@@ -352,7 +356,7 @@ reopen_file:
 
 	        // Switch song left/right
 	        if (ctx->type == LAUNCH_ROUTER_TYPE_FILELIST) {
-				uint16_t new_index = ctx->file.list_index;
+				uint16_t new_index = ctx->filelist.list_index;
 				ws_bank_with_flash(WS_CART_BANK_FLASH_DISABLE, {
 			        if (input_pressed & WS_KEY_Y4) {
 						new_index = filelist_find_prev_index(ui_musplay_matches, new_index);
@@ -360,8 +364,8 @@ reopen_file:
 						new_index = filelist_find_next_index(ui_musplay_matches, new_index);
 					}
 				});
-				if (new_index != ctx->file.list_index) {
-					ctx->file.list_index = new_index;
+				if (new_index != ctx->filelist.list_index) {
+					ctx->filelist.list_index = new_index;
 					reload_song = true;
 					break;
 				}

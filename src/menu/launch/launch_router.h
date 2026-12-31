@@ -36,12 +36,14 @@
 typedef struct {
 	uint8_t type;
 	uint8_t flags; // LAUNCH_ROUTER_USE_SERIAL_OUT
+	struct {
+		char *path; ///< File path.
+		const char *ext; ///< File extension.
+	} file;
 	union {
 		struct {
-			char *path; ///< File path.
-			const char *ext; ///< File extension.
 			uint16_t list_index; ///< Index in file list, if type == FILELIST
-		} file;
+		} filelist;
 		struct {
 			uint32_t size; ///< Size of data in PSRAM, in bytes.
 		} psram;
