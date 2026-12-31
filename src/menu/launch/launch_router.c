@@ -14,13 +14,32 @@
 #include "launch/launch_athena.h"
 #include "plugin/plugin.h"
 #include "plugin/ui_musplay.h"
+#include "plugin/vgm/vgm.h"
 #include "shell/shell.h"
+#include "util/bmp.h"
 
 int16_t launch_router_psram(launch_router_context_t *ctx) {
 	int16_t result;
 	launch_rom_metadata_t meta;
 
 	bootstub_data->prog.size = ctx->psram.size;
+
+	ws_bank_with_rom0(0, {
+		// Try reading as BMP
+		bmp_header_t __far* bmp = MK_FP(0x2000, 0x0000);
+		if (bmp_is_header_valid(bmp)) {
+			return ui_bmpview(ctx);
+		}
+
+  		// Try reading as VGM
+  		uint32_t magic = *((uint32_t __far*) MK_FP(0x2000, 0x0000));
+		if (magic == VGM_HEADER_MAGIC) {
+			result = ui_musplay(ctx);
+			if (result != ERR_FILE_FORMAT_INVALID) {
+				return result;
+			}
+		}
+	});
 
 	// Try reading as ROM
 	result = launch_get_rom_metadata_psram(&meta);
@@ -35,8 +54,7 @@ int16_t launch_router_psram(launch_router_context_t *ctx) {
 	}
 
 	mcu_reset_if_not_native();
-
-	return FR_INT_ERR;
+	return result;
 }
 
 void launch_router_sync_filelist_index(launch_router_context_t *ctx) {
@@ -98,7 +116,7 @@ router_file_exit_no_launch:
             code = ui_musplay(ctx);
         } else if (!strcasecmp(ext, s_file_ext_bmp)) {
             // SRAM corrupted by this operation
-            return ui_bmpview(path);
+            return ui_bmpview(ctx);
         } else if (!strcasecmp(ext, s_file_ext_bfb)) {
             return launch_bfb(path);
         } else if (!strcasecmp(ext, s_file_ext_com)) {

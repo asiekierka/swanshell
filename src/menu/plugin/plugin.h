@@ -18,7 +18,9 @@
 #ifndef PLUGIN_H_
 #define PLUGIN_H_
 
-int ui_bmpview(const char *path);
+#include "launch/launch_router.h"
+
+int ui_bmpview(launch_router_context_t *ctx);
 int ui_hidctrl(void);
 int ui_txtview(const char *path);
 

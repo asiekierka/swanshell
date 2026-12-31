@@ -30,6 +30,7 @@
 #include "launch/launch_athena.h"
 #include "launch/launch_router.h"
 #include "strings.h"
+#include "ui/ui.h"
 #include "util/file.h"
 #include "util/task/task.h"
 #include "errors.h"
@@ -649,6 +650,8 @@ bool shell_tick(void) {
     switch (task_resume(shell_task)) {
         case SHELL_RET_REFRESH_UI: return true;
         case SHELL_RET_LAUNCH_IN_PSRAM: {
+        	ui_effect_select_clear();
+
        		launch_router_context_t ctx;
         	ctx.type = LAUNCH_ROUTER_TYPE_PSRAM;
          	ctx.flags = LAUNCH_ROUTER_USE_SERIAL_OUT;
@@ -656,7 +659,9 @@ bool shell_tick(void) {
             shell_arg_buffer.result = launch_router_psram(&ctx);
         } return true;
         case SHELL_RET_LAUNCH_ROUTER: {
-        	char *path = shell_arg_buffer.path;
+       		ui_effect_select_clear();
+
+       		char *path = shell_arg_buffer.path;
 	        const char *ext = (const char*) strrchr(path, '.');
 
 			launch_router_context_t ctx;

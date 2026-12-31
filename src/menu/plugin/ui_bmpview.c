@@ -26,6 +26,7 @@
 #include <ws/system.h>
 #include <wsx/planar_convert.h>
 #include "errors.h"
+#include "launch/launch_router.h"
 #include "settings.h"
 #include "ui/ui.h"
 #include "util/file.h"
@@ -59,13 +60,17 @@ static void center_viewport(uint8_t width, uint8_t height) {
     outportb(WS_SCR2_WIN_Y2_PORT, yo + height - 1);
 }
 
-int ui_bmpview(const char *path) {
+int ui_bmpview(launch_router_context_t *ctx) {
+	int16_t result = FR_OK;
+
 	ws_bank_with_flash_ram(WS_CART_BANK_FLASH_ENABLE, 0, {
 		ws_bank_with_rom0(0, {
-		    int result = f_read_unbanked(WS_SRAM_MEM, path, 65535, NULL);
-		    if (result != FR_OK) {
-		        return result;
-		    }
+			if (ctx->type != LAUNCH_ROUTER_TYPE_PSRAM) {
+			    result = f_read_unbanked(WS_SRAM_MEM, ctx->file.path, 65535, NULL);
+			    if (result != FR_OK) {
+			        return result;
+			    }
+			}
 
 		    bmp_header_t __far* bmp = MK_FP(0x2000, 0x0000);
 		    if (!bmp_is_header_valid(bmp) || bmp->compression != 0) {
