@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Project-Id-Version: PACKAGE VERSION\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2025-11-11 21:36+0000\nPO-Revision-Date: 2026-12-15 06:48+0000\nLast-Translator: Weblate Admin <kontakt@asie.pl>\nLanguage-Team: Polish <https://weblate.asie.pl/projects/49bitcat/swanshell/pl/>\nLanguage: pl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\nX-Generator: Weblate 2026.12.2\n"
+msgstr "Project-Id-Version: PACKAGE VERSION\nReport-Msgid-Bugs-To: \nPOT-Creation-Date: 2025-11-11 21:36+0000\nPO-Revision-Date: 2026-12-31 08:47+0000\nLast-Translator: Weblate Admin <kontakt@asie.pl>\nLanguage-Team: Polish <https://weblate.asie.pl/projects/49bitcat/swanshell/pl/>\nLanguage: pl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\nX-Generator: Weblate 2026.12.2\n"
 
 msgid "YES"
 msgstr "Tak"
@@ -574,3 +574,30 @@ msgstr "Konfiguruje orientację używaną przez interfejs użytkownika.\nDomy�
 
 msgid "SETTINGS_FACTORY_RESET_HELP"
 msgstr "Zresetuj wszystkie opcje konfiguracyjne do wartości fabrycznych, a następne zrestartuj system."
+
+msgid "SETTINGS_MUSIC"
+msgstr "Odtwarzacz muzyki"
+
+msgid "SETTINGS_MUSIC_LOOP_HELP"
+msgstr "Ustawia, czy odtwarzacz zapętla się, czy wyłącza po zakończeniu odtwarzania utworu lub listy utworów."
+
+msgid "SETTINGS_MUSIC_PLAYBACK_ORDER_HELP"
+msgstr "Ustawia, w jakiej kolejności odtwarzane są kolejne utwory."
+
+msgid "SETTINGS_MUSIC_LOOP"
+msgstr "Pętla"
+
+msgid "SETTINGS_MUSIC_LOOP_NONE"
+msgstr "Brak"
+
+msgid "SETTINGS_MUSIC_PLAYBACK_ORDER"
+msgstr "Kolejność odtwarzania"
+
+msgid "SETTINGS_MUSIC_PLAYLIST"
+msgstr "Lista utworów"
+
+msgid "SETTINGS_MUSIC_TRACK"
+msgstr "Utwór"
+
+msgid "SETTINGS_MUSIC_SHUFFLE"
+msgstr "Losowa"
