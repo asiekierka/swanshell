@@ -15,7 +15,6 @@
  * with swanshell. If not, see <https://www.gnu.org/licenses/>.
  */
 
-// WAV_BUFFER0, WAV_BUFFER1
 #include "errors.h"
 #include "filelist.h"
 #include "launch/launch_router.h"
@@ -27,9 +26,6 @@
 #include "util/util.h"
 #include "util/wav.h"
 #include <nilefs/ff.h>
-#include <ws/cart/rtc.h>
-#include <ws/memory.h>
-#include <ws/system.h>
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 
 #include <limits.h>
