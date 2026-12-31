@@ -187,12 +187,12 @@ int ui_musplay(launch_router_context_t *ctx) {
     char seconds_buffer[6];
     FIL fp;
     musplay_state_t state;
-    int16_t result;
 
 reopen_file:
 	ui_musplay_ui_clear(ctx);
     ui_draw_statusbar(lang_keys[LK_UI_STATUS_LOADING]);
 
+    int16_t result = FR_OK;
    	bool open_settings = false;
 	bool reload_song = false;
 

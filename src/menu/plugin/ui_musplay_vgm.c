@@ -20,6 +20,7 @@
 #include "util/memops.h"
 #include "util/util.h"
 #include <nilefs/ff.h>
+#include <ws/memory.h>
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 
 #include <limits.h>
@@ -57,25 +58,26 @@ int ui_musplay_vgm_load(FIL *fp, uint32_t size, vgmplay_state_t *state) {
 	uint16_t vgm_banks_used = (size + 65535L) >> 16;
 
 	state->bank = 0;
-	outportb(WS_CART_BANK_FLASH_PORT, WS_CART_BANK_FLASH_ENABLE);
-	if (fp != NULL) {
-	    if (vgm_banks_used > asset_heap_get_free_first_banks()) {
-	        return ERR_FILE_TOO_LARGE;
-	    }
+	ws_bank_with_flash(WS_CART_BANK_FLASH_ENABLE, {
+		if (fp != NULL) {
+		    if (vgm_banks_used > asset_heap_get_free_first_banks()) {
+		        return ERR_FILE_TOO_LARGE;
+		    }
 
-	   	result = f_read_rom_banked(fp, 0, size, NULL, NULL);
-	   	if (result != FR_OK) {
-	  		return result;
-	   	}
-	}
-    result = memops_unpack_psram_data_if_gzip(&state->bank, vgm_banks_used, size);
-    if (result == ERR_MCU_BIN_CORRUPT) {
-    	// not a gzip file
-    	state->bank = 0;
-     	return FR_OK;
-    } else {
-    	return result;
-    }
+		   	result = f_read_rom_banked(fp, 0, size, NULL, NULL);
+		   	if (result != FR_OK) {
+		  		return result;
+		   	}
+		}
+	    result = memops_unpack_psram_data_if_gzip(&state->bank, vgm_banks_used, size);
+	    if (result == ERR_MCU_BIN_CORRUPT) {
+	    	// not a gzip file
+	    	state->bank = 0;
+	     	return FR_OK;
+	    } else {
+	    	return result;
+	    }
+	});
 }
 
 int16_t ui_musplay_vgm_start(FIL *fp, vgmplay_state_t *state) {
