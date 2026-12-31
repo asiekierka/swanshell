@@ -54,6 +54,7 @@ int ui_musplay_wav_load(FIL *fp, wavplay_state_t *state) {
 
 	memset(WAV_BUFFER0, 0, WAV_BUFFER_SIZE * 2);
     state->fmt.channels = 0;
+    state->info_chunk_size = 0;
 
     riff_list_header_t chunk_info;
     if ((result = f_read(fp, &chunk_info, 12, &br)) != FR_OK) {
@@ -67,7 +68,8 @@ int ui_musplay_wav_load(FIL *fp, wavplay_state_t *state) {
         if ((result = f_read(fp, &chunk_info, 8, &br)) != FR_OK) {
             return result;
         }
-        uint32_t remainder = f_tell(fp) + chunk_info.chunk.size;
+
+        uint32_t next_chunk_offset = f_tell(fp) + chunk_info.chunk.size;
 
         if (chunk_info.chunk.id == RIFF_CHUNK_data) {
             if (state->fmt.channels == 0) {
@@ -81,9 +83,17 @@ int ui_musplay_wav_load(FIL *fp, wavplay_state_t *state) {
             if ((result = f_read(fp, &state->fmt, sizeof(riff_chunk_fmt_t), &br)) != FR_OK) {
                 return result;
             }
+        } else if (chunk_info.chunk.id == RIFF_CHUNK_LIST) {
+	        if ((result = f_read(fp, &chunk_info.format, 4, &br)) != FR_OK) {
+	            return result;
+	        }
+			if (chunk_info.format == RIFF_CHUNK_INFO) {
+				state->info_chunk_offset = f_tell(fp);
+				state->info_chunk_size = chunk_info.chunk.size - 4;
+			}
         }
 
-        if ((result = f_lseek(fp, remainder)) != FR_OK) {
+        if ((result = f_lseek(fp, next_chunk_offset)) != FR_OK) {
             return result;
         }
     }

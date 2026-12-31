@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Adrian Siekierka
+ * Copyright (c) 2024, 2026 Adrian Siekierka
  *
  * swanshell is free software: you can redistribute it and/or modify it under
  * the terms of the GNU General Public License as published by the Free
@@ -84,8 +84,8 @@ static int16_t ui_musplay_identify(FIL *fp, musplay_state_t *state) {
     return FR_OK;
 }
 
-
 #define MAX_GD3_TEXT_LEN 127
+#define MAX_RIFF_TEXT_LEN 255
 
 __attribute__((noinline))
 static void print_gd3_metadata(uint16_t vgm_bank) {
@@ -112,7 +112,7 @@ static void print_gd3_metadata(uint16_t vgm_bank) {
                 text16[MIN(len, MAX_GD3_TEXT_LEN)] = 0;
 
                 bitmapfont_set_active_font(i == 0 ? font16_bitmap : font8_bitmap);
-                bitmapfont_draw_string_utf16(&ui_bitmap, x, y, text16, 248);
+                bitmapfont_draw_string_utf16(&ui_bitmap, x, y, text16, screen_width - x);
                 y += i == 0 ? 16 : 12;
             }
 
@@ -121,6 +121,67 @@ static void print_gd3_metadata(uint16_t vgm_bank) {
     }
 
     ws_bank_rom0_set(old_bank);
+}
+
+typedef enum {
+	RIFF_INFO_NAME,
+	RIFF_INFO_ALBUM,
+	RIFF_INFO_ARTIST,
+	RIFF_INFO_COUNT
+} riff_info_t;
+
+__attribute__((noinline))
+static int16_t print_riff_metadata(FIL *fp, uint32_t offset, int32_t size) {
+    char text[MAX_RIFF_TEXT_LEN+1];
+    uint32_t offsets[RIFF_INFO_COUNT], sizes[RIFF_INFO_COUNT];
+    unsigned int br;
+
+   	if (size <= 0) return FR_OK;
+
+    int16_t result = f_lseek(fp, offset);
+    if (result != FR_OK) return result;
+
+    memset(sizes, 0, sizeof(sizes));
+    while (size > 0) {
+    	riff_chunk_header_t chunk;
+     	result = f_read(fp, &chunk, sizeof(chunk), &br);
+      	if (result != FR_OK) return result;
+
+        riff_info_t info = RIFF_INFO_COUNT;
+        switch (chunk.id) {
+        case RIFF_CHUNK_INAM: info = RIFF_INFO_NAME; break;
+        case RIFF_CHUNK_IART: info = RIFF_INFO_ARTIST; break;
+        case RIFF_CHUNK_IPRD: info = RIFF_INFO_ALBUM; break;
+        }
+       	if (info < RIFF_INFO_COUNT) {
+        	offsets[info] = f_tell(fp);
+         	sizes[info] = chunk.size;
+        }
+
+        result = f_lseek(fp, f_tell(fp) + chunk.size);
+       	if (result != FR_OK) return result;
+
+        size -= chunk.size + sizeof(chunk);
+    }
+
+    int x = 8;
+    int y = 16;
+    for (int i = 0; i < RIFF_INFO_COUNT; i++) {
+		if (sizes[i]) {
+			result = f_lseek(fp, offsets[i]);
+       		if (result != FR_OK) return result;
+
+         	text[MAX_RIFF_TEXT_LEN] = 0;
+          	result = f_read(fp, text, MIN(MAX_RIFF_TEXT_LEN, sizes[i]), &br);
+      		if (result != FR_OK) return result;
+
+			bitmapfont_set_active_font(i == 0 ? font16_bitmap : font8_bitmap);
+			bitmapfont_draw_string(&ui_bitmap, x, y, text, screen_width - x);
+			y += i == 0 ? 16 : 12;
+		}
+    }
+
+    return FR_OK;
 }
 
 bool ui_musplay_matches(const FILINFO __far *f, const char __far *ext) {
@@ -137,12 +198,12 @@ static void ui_musplay_ui_clear(launch_router_context_t *ctx) {
 	}
 }
 
-static void ui_musplay_ui_draw1(musplay_state_t *state) {
+static void ui_musplay_ui_draw1(FIL *fp, musplay_state_t *state) {
 	ui_draw_statusbar(NULL);
     if (state->type == UI_MUSPLAY_TYPE_VGM) {
     	print_gd3_metadata(state->vgm.bank);
     } else if (state->type == UI_MUSPLAY_TYPE_WAV) {
-    	// TODO
+    	print_riff_metadata(fp, state->wav.info_chunk_offset, state->wav.info_chunk_size);
     }
 
     // draw duration bar
@@ -220,7 +281,7 @@ reopen_file:
 
     input_wait_clear();
 
-    ui_musplay_ui_draw1(&state);
+    ui_musplay_ui_draw1(&fp, &state);
 
     result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_start(&fp, &state.vgm) : ui_musplay_wav_start(&fp, &state.wav);
     if (result != FR_OK) {

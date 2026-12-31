@@ -38,6 +38,9 @@ typedef struct {
 	uint8_t bytes_per_sample;
 	uint32_t bytes_per_second;
     uint32_t seconds_in_song;
+
+    uint32_t info_chunk_offset;
+    int32_t info_chunk_size;
 } wavplay_state_t;
 
 typedef struct {

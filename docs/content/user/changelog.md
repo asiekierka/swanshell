@@ -8,6 +8,7 @@ weight: 100
 - Added; BMP and VGM files can now be opened via XMODEM transfer.
 - Added: Music player improvements.
   - .VGM files now display the length and current playback position.
+  - .WAV files now display the name/artist/album metadata, if present.
   - Songs can now be switched between by pressing Y4 and Y2. Both .VGM and
     .WAV files in a given directory are counted as part of the playlist.
   - Loop and playback order options are now available.
