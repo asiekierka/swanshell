@@ -75,5 +75,6 @@ int16_t ui_musplay_wav_start(FIL *fp, wavplay_state_t *state);
 int16_t ui_musplay_wav_update(FIL *fp, wavplay_state_t *state);
 void ui_musplay_wav_deinit(wavplay_state_t *state);
 uint32_t ui_musplay_wav_get_seconds(FIL *fp, wavplay_state_t *state);
+uint32_t ui_musplay_vgm_get_total_seconds(FIL *fp, vgmplay_state_t *state);
 
 #endif /* UI_MUSPLAY_H_ */

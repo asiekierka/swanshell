@@ -165,6 +165,7 @@ bool vgm_init(vgm_state_t *state, uint8_t bank, uint16_t pos) {
         }
     }
 
+    state->loop_frames = ((uint32_t __far*) header)[8];
     state->total_frames = ((uint32_t __far*) header)[6];
 
     // check unsupported clocks

@@ -20,6 +20,7 @@
 #include "filelist.h"
 #include "launch/launch_router.h"
 #include "plugin/vgm/vgm.h"
+#include "settings.h"
 #include "strings.h"
 #include "util/file.h"
 #include "util/util.h"
@@ -226,7 +227,7 @@ reopen_file:
     uint32_t seconds_last = 0;
     uint32_t seconds_total;
     if (state.type == UI_MUSPLAY_TYPE_VGM) {
-		seconds_total = state.vgm.state.total_frames / 44100;
+		seconds_total = ui_musplay_vgm_get_total_seconds(&fp, &state.vgm);
 	} else {
 		seconds_total = state.wav.seconds_in_song;
 	}
@@ -237,6 +238,7 @@ reopen_file:
 	ui_musplay_ui_draw2(&state, seconds_last, seconds_total, seconds_buffer);
 
     bool redraw_seek_position = false;
+    bool queue_next_song = false;
     bool reload_song = false;
 
     while (true) {
@@ -244,8 +246,7 @@ reopen_file:
 
      	result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_update(&fp, &state.vgm) : ui_musplay_wav_update(&fp, &state.wav);
       	if (result == UI_MUSPLAY_RESULT_END_OF_SONG) {
-       		result = FR_OK;
-       		break;
+       		queue_next_song = true;
         } else if (result != FR_OK) {
        		break;
         }
@@ -270,8 +271,10 @@ reopen_file:
                     UI_MUS_DURATION_TEXT0_X, UI_MUS_DURATION_TEXT_Y,
                     seconds_buffer, 65535);
 
-                if (seconds_current > seconds_total)
-                	seconds_current = seconds_total;
+				if (seconds_current > seconds_total) {
+					queue_next_song = true;
+					seconds_current = seconds_total;
+				}
                 uint16_t bar_width = (((uint32_t) seconds_current) * (UI_MUS_DURATION_BAR_WIDTH - 2)) / seconds_total;
                 if (redraw_seek_position) {
                     bitmap_rect_fill(&ui_bitmap,
@@ -287,6 +290,30 @@ reopen_file:
                         !ws_system_is_color_active() ? BITMAP_COLOR_2BPP(MAINPAL_MONO_LIGHT_GREY) : BITMAP_COLOR_4BPP(MAINPAL_COLOR_RED));
                 }
             }
+        }
+
+        if (queue_next_song) {
+			if (ctx->type == LAUNCH_ROUTER_TYPE_FILELIST) {
+				uint8_t opt_loop = (settings.musplay >> SETTING_MUSIC_LOOP_SHIFT) & SETTING_MUSIC_LOOP_MASK;
+				uint8_t opt_order = (settings.musplay >> SETTING_MUSIC_ORDER_SHIFT) & SETTING_MUSIC_ORDER_MASK;
+				if (opt_loop != SETTING_MUSIC_LOOP_TRACK) {
+					if (opt_order == SETTING_MUSIC_ORDER_SHUFFLE) {
+						ctx->file.list_index = filelist_find_random_index(ui_musplay_matches, ctx->file.list_index);
+						reload_song = true;
+						break;
+					} else if (opt_order == SETTING_MUSIC_ORDER_PLAYLIST) {
+						uint16_t prev_index = ctx->file.list_index;
+						ctx->file.list_index = filelist_find_next_index(ui_musplay_matches, ctx->file.list_index);
+						if (opt_loop == SETTING_MUSIC_LOOP_PLAYLIST || prev_index < ctx->file.list_index) {
+							reload_song = true;
+						}
+						break;
+					}
+				} else if (state.type == UI_MUSPLAY_TYPE_WAV) {
+					f_lseek(&fp, state.wav.data_start);
+					redraw_seek_position = true;
+				}
+			}
         }
 
         while (vbl_ticks == vbl_ticks_last) {
@@ -327,7 +354,6 @@ reopen_file:
 				});
 				if (new_index != ctx->file.list_index) {
 					ctx->file.list_index = new_index;
-					launch_router_sync_filelist_index(ctx);
 					reload_song = true;
 					break;
 				}
@@ -353,6 +379,7 @@ ui_musplay_close:
     }
 
     if (reload_song) {
+    	launch_router_sync_filelist_index(ctx);
 		goto reopen_file;
 	}
 

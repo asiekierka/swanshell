@@ -123,3 +123,7 @@ void ui_musplay_vgm_deinit(vgmplay_state_t *state) {
 uint32_t ui_musplay_vgm_get_seconds(FIL *fp, vgmplay_state_t *state) {
 	return state->state.played_frames / 44100;
 }
+
+uint32_t ui_musplay_vgm_get_total_seconds(FIL *fp, vgmplay_state_t *state) {
+	return (state->state.total_frames + state->state.loop_frames + 44099) / 44100;
+}

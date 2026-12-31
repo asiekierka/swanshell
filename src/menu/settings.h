@@ -74,7 +74,7 @@
 
 #define SETTING_FLAG_COLOR_ONLY 0x01
 /**
- * Whether all choices are separate names as opposed to a range..
+ * Whether all choices are separate names as opposed to a range.
  */
 #define SETTING_FLAG_CHOICE_NAMED 0x40
 /**
@@ -150,6 +150,17 @@ typedef struct __attribute__((packed)) {
 
 #define SETTING_THEME_ACCENT_COLOR_DEFAULT 0x4A7
 
+#define SETTING_MUSIC_LOOP_SHIFT 0
+#define SETTING_MUSIC_LOOP_MASK 0x3
+#define SETTING_MUSIC_LOOP_NONE 0
+#define SETTING_MUSIC_LOOP_PLAYLIST 1
+#define SETTING_MUSIC_LOOP_TRACK 2
+
+#define SETTING_MUSIC_ORDER_SHIFT 2
+#define SETTING_MUSIC_ORDER_MASK 0x3
+#define SETTING_MUSIC_ORDER_PLAYLIST 0
+#define SETTING_MUSIC_ORDER_SHUFFLE 1
+
 typedef struct __attribute__((packed)) {
     settings_prog_t prog;
     uint8_t file_flags;
@@ -160,6 +171,7 @@ typedef struct __attribute__((packed)) {
     uint8_t joy_repeat_first_ticks;
     uint8_t joy_repeat_next_ticks;
     uint8_t display_orientation;
+    uint8_t musplay; ///< Music player settings.
 } settings_t;
 
 extern settings_t settings;

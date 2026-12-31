@@ -55,6 +55,8 @@ DEFINE_STRING_LOCAL(s_text_reader_font_key, "TextReaderFont");
 DEFINE_STRING_LOCAL(s_scroll_long_names_key, "FileScrollLong");
 DEFINE_STRING_LOCAL(s_joy_repeat_first, "JoyRepeatFirst");
 DEFINE_STRING_LOCAL(s_joy_repeat_next, "JoyRepeatNext");
+DEFINE_STRING_LOCAL(s_music_loop_key, "MusPlayLoop");
+DEFINE_STRING_LOCAL(s_music_order_key, "MusPlayOrder");
 
 settings_t settings;
 
@@ -209,6 +211,78 @@ static const setting_t __far setting_file = {
     0,
     NULL,
     .category = { &settings_file }
+};
+
+static const uint16_t __wf_rom settings_music_loop_name_table[] = {
+	LK_SETTINGS_MUSIC_LOOP_NONE,
+	LK_SETTINGS_MUSIC_PLAYLIST,
+	LK_SETTINGS_MUSIC_TRACK
+};
+
+static void settings_music_loop_name(uint16_t value, char *buf, int buf_len) {
+    strncpy(buf, lang_keys[settings_music_loop_name_table[value & 3]], buf_len);
+}
+
+static const setting_t __far setting_music_loop = {
+    s_music_loop_key,
+    LK_SETTINGS_MUSIC_LOOP,
+    NO_HELP,
+    SETTING_TYPE_CHOICE_BYTE,
+    SETTING_FLAG_CHOICE_NAMED,
+    NULL,
+    .choice = {
+        &(ws_ptr_far_static_cast(&settings)->musplay),
+        0, 2,
+        SETTING_MUSIC_LOOP_SHIFT, SETTING_MUSIC_LOOP_MASK,
+        NULL,
+        settings_music_loop_name
+    }
+};
+
+static const uint16_t __wf_rom settings_music_order_name_table[] = {
+	LK_SETTINGS_MUSIC_PLAYLIST,
+	LK_SETTINGS_MUSIC_SHUFFLE
+};
+
+static void settings_music_order_name(uint16_t value, char *buf, int buf_len) {
+    strncpy(buf, lang_keys[settings_music_order_name_table[value & 3]], buf_len);
+}
+
+static const setting_t __far setting_music_order = {
+    s_music_order_key,
+    LK_SETTINGS_MUSIC_PLAYBACK_ORDER,
+    LK_SETTINGS_MUSIC_PLAYBACK_ORDER_HELP,
+    SETTING_TYPE_CHOICE_BYTE,
+    SETTING_FLAG_CHOICE_NAMED,
+    NULL,
+    .choice = {
+        &(ws_ptr_far_static_cast(&settings)->musplay),
+        0, 1,
+        SETTING_MUSIC_ORDER_SHIFT, SETTING_MUSIC_ORDER_MASK,
+        NULL,
+        settings_music_order_name
+    }
+};
+
+static const setting_category_t __far settings_music = {
+    LK_SETTINGS_MUSIC,
+    NO_HELP,
+    &settings_interface,
+    2,
+    {
+        &setting_music_loop,
+        &setting_music_order
+    }
+};
+
+static const setting_t __far setting_music = {
+    NULL,
+    LK_SETTINGS_MUSIC,
+    NO_HELP,
+    SETTING_TYPE_CATEGORY,
+    0,
+    NULL,
+    .category = { &settings_music }
 };
 
 static const uint16_t __wf_rom settings_display_orientation_table[] = {
@@ -1016,11 +1090,12 @@ static const setting_category_t __far settings_interface = {
     LK_SETTINGS_INTERFACE_KEY,
     NO_HELP,
     &settings_root,
-    4,
+    5,
     {
         &setting_display_orientation,
         &setting_theme,
         &setting_file,
+        &setting_music,
         &setting_txtview_font_size
     }
 };

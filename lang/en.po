@@ -573,3 +573,32 @@ msgstr "Blue"
 
 msgid "COLOR_PREVIEW"
 msgstr "Preview"
+
+
+msgid "SETTINGS_MUSIC"
+msgstr "Music player"
+
+msgid "SETTINGS_MUSIC_LOOP_HELP"
+msgstr "Control whether the music player loops or exits upon finishing a song or playlist."
+
+msgid "SETTINGS_MUSIC_PLAYBACK_ORDER_HELP"
+msgstr "Control in which order the music player queues the next song."
+
+msgid "SETTINGS_MUSIC_LOOP"
+msgstr "Loop"
+
+msgid "SETTINGS_MUSIC_LOOP_NONE"
+msgstr "None"
+
+msgid "SETTINGS_MUSIC_PLAYBACK_ORDER"
+msgstr "Playback order"
+
+msgid "SETTINGS_MUSIC_PLAYLIST"
+msgstr "Playlist"
+
+msgid "SETTINGS_MUSIC_TRACK"
+msgstr "Track"
+
+msgid "SETTINGS_MUSIC_SHUFFLE"
+msgstr "Shuffle"
+

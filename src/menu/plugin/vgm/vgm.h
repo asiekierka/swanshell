@@ -106,6 +106,7 @@ typedef struct vgm_state {
 #endif
 
 	uint32_t played_frames;
+	uint32_t loop_frames;
 	uint32_t total_frames;
 } vgm_state_t;
 
