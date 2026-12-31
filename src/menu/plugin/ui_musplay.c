@@ -307,7 +307,10 @@ reopen_file:
     	bool queue_next_song = false;
     	uint16_t vbl_ticks_last = vbl_ticks;
 
-     	result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_update(&fp, &state.vgm) : ui_musplay_wav_update(&fp, &state.wav);
+    	uint8_t opt_loop = (settings.musplay >> SETTING_MUSIC_LOOP_SHIFT) & SETTING_MUSIC_LOOP_MASK;
+		uint8_t opt_order = (settings.musplay >> SETTING_MUSIC_ORDER_SHIFT) & SETTING_MUSIC_ORDER_MASK;
+
+     	result = state.type == UI_MUSPLAY_TYPE_VGM ? ui_musplay_vgm_update(&fp, &state.vgm, opt_loop == SETTING_MUSIC_LOOP_TRACK) : ui_musplay_wav_update(&fp, &state.wav);
       	if (result == UI_MUSPLAY_RESULT_END_OF_SONG) {
        		queue_next_song = true;
         } else if (result != FR_OK) {
@@ -356,8 +359,6 @@ reopen_file:
         }
 
         if (queue_next_song) {
-        	uint8_t opt_loop = (settings.musplay >> SETTING_MUSIC_LOOP_SHIFT) & SETTING_MUSIC_LOOP_MASK;
-			uint8_t opt_order = (settings.musplay >> SETTING_MUSIC_ORDER_SHIFT) & SETTING_MUSIC_ORDER_MASK;
 			if (ctx->type == LAUNCH_ROUTER_TYPE_FILELIST) {
 				if (opt_loop != SETTING_MUSIC_LOOP_TRACK) {
 					if (opt_order == SETTING_MUSIC_ORDER_SHUFFLE) {

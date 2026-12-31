@@ -67,7 +67,7 @@ bool ui_musplay_matches(const FILINFO __far *f, const char __far *ext);
 
 int ui_musplay_vgm_load(FIL *fp, uint32_t size, vgmplay_state_t *state);
 int16_t ui_musplay_vgm_start(FIL *fp, vgmplay_state_t *state);
-int16_t ui_musplay_vgm_update(FIL *fp, vgmplay_state_t *state);
+int16_t ui_musplay_vgm_update(FIL *fp, vgmplay_state_t *state, bool loop);
 void ui_musplay_vgm_deinit(vgmplay_state_t *state);
 uint32_t ui_musplay_vgm_get_seconds(FIL *fp, vgmplay_state_t *state);
 

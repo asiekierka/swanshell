@@ -90,6 +90,7 @@ static void vgm_jump_to_loop_point(vgm_state_t *state) {
         state->pos = loop_point;
         state->bank = (loop_point >> 16) + state->bank;
     }
+    state->loops--;
 
     outportw(WS_CART_EXTBANK_ROM0_PORT, bank_backup);
 }

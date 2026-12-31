@@ -96,6 +96,8 @@ int16_t ui_musplay_vgm_start(FIL *fp, vgmplay_state_t *state) {
     	ui_unload_wallpaper();
     }
 
+   	state->state.loops = state->state.loop_frames ? 2 : 1;
+
     outportb(WS_SOUND_OUT_CTRL_PORT, WS_SOUND_OUT_CTRL_SPEAKER_ENABLE | WS_SOUND_OUT_CTRL_HEADPHONE_ENABLE | WS_SOUND_OUT_CTRL_SPEAKER_VOLUME_100);
 
     outportw(WS_TIMER_HBL_RELOAD_PORT, 2);
@@ -107,8 +109,14 @@ int16_t ui_musplay_vgm_start(FIL *fp, vgmplay_state_t *state) {
     return FR_OK;
 }
 
-int16_t ui_musplay_vgm_update(FIL *fp, vgmplay_state_t *state) {
-	return vgm_state->bank != 0xFF ? FR_OK : UI_MUSPLAY_RESULT_END_OF_SONG;
+int16_t ui_musplay_vgm_update(FIL *fp, vgmplay_state_t *state, bool loop) {
+	if (vgm_state->bank == 0xFF) {
+		return UI_MUSPLAY_RESULT_END_OF_SONG;
+	}
+	if (!loop && vgm_state->loops <= 0) {
+		return UI_MUSPLAY_RESULT_END_OF_SONG;
+	}
+	return FR_OK;
 }
 
 void ui_musplay_vgm_deinit(vgmplay_state_t *state) {
