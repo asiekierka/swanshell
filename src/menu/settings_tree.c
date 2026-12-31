@@ -264,7 +264,7 @@ static const setting_t __far setting_music_order = {
     }
 };
 
-static const setting_category_t __far settings_music = {
+const setting_category_t __far settings_music = {
     LK_SETTINGS_MUSIC,
     NO_HELP,
     &settings_interface,

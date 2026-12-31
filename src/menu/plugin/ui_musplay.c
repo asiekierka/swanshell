@@ -22,6 +22,7 @@
 #include "plugin/vgm/vgm.h"
 #include "settings.h"
 #include "strings.h"
+#include "ui/ui_settings.h"
 #include "util/file.h"
 #include "util/util.h"
 #include "util/wav.h"
@@ -239,6 +240,7 @@ reopen_file:
 
     bool redraw_seek_position = false;
     bool queue_next_song = false;
+    bool open_settings = false;
     bool reload_song = false;
 
     while (true) {
@@ -322,8 +324,14 @@ reopen_file:
 
         input_update();
         if (input_pressed) {
-	        if (input_pressed & (WS_KEY_B | WS_KEY_START)) {
+	        if (input_pressed & WS_KEY_B) {
 	            break;
+	        }
+
+	        if (input_pressed & WS_KEY_START) {
+				open_settings = true;
+				reload_song = true;
+				break;
 	        }
 
 	        // Seek left/right
@@ -376,6 +384,10 @@ ui_musplay_close:
     if (ui_is_hidden()) {
         ui_init();
         ui_layout_bars_init();
+    }
+
+    if (open_settings) {
+		ui_settings(&settings_music);
     }
 
     if (reload_song) {

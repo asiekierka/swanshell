@@ -176,6 +176,7 @@ typedef struct __attribute__((packed)) {
 
 extern settings_t settings;
 extern const setting_category_t __far settings_root;
+extern const setting_category_t __far settings_music;
 extern const setting_t __far setting_language;
 
 void settings_reset(void);
