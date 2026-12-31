@@ -3,7 +3,7 @@ title: 'Changelog'
 weight: 100
 ---
 
-## swnashell DEV
+## swnashell 1.3.3 (31st December 2026)
 
 - Added; BMP and VGM files can now be opened via XMODEM transfer.
 - Added: Music player improvements.
